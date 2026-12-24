@@ -29,6 +29,8 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
       - run: npm run pages:build
       - uses: actions/configure-pages@v6.0.0
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: apps/web/dist
