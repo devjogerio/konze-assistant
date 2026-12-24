@@ -4,7 +4,7 @@
  * Define a base path conforme o nome do repositório e cria o fallback 404.html do SPA.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,5 +40,8 @@ if (!existsSync(indexFile)) {
   process.exit(1);
 }
 copyFileSync(indexFile, resolve(distDir, '404.html'));
+// Rota /app com status 200: o Pages serviria 404.html, o que quebra previews de link.
+mkdirSync(resolve(distDir, 'app'), { recursive: true });
+copyFileSync(indexFile, resolve(distDir, 'app/index.html'));
 writeFileSync(resolve(distDir, '.nojekyll'), '');
 console.log(`GitHub Pages pronto em apps/web/dist (base ${basePath}, modo demonstração).`);
