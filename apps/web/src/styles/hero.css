@@ -7,8 +7,8 @@
   padding: clamp(28px, 5vw, 56px);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 88% 10%, rgba(200, 241, 105, 0.22), transparent 30%),
-    linear-gradient(135deg, #1a4433, var(--forest-deep));
+    radial-gradient(circle at 88% 10%, rgba(240, 205, 199, 0.2), transparent 30%),
+    linear-gradient(135deg, #7a1411, var(--forest-deep));
   color: #fff;
 }
 

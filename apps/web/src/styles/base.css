@@ -1,15 +1,18 @@
 :root {
   color-scheme: light;
-  --ink: #10231b;
-  --ink-soft: #425248;
-  --forest: #173e2e;
-  --forest-deep: #0d251b;
+  /* Paleta da marca Konze extraída da foto de referência (24/12/2026):
+     vermelho profundo #8a1110, claro #a42629, escuro #610a08 sobre creme quente. */
+  --ink: #241009;
+  --ink-soft: #5c4a44;
+  --forest: #8a1110;
+  --forest-deep: #610a08;
   --cream: #f4f1e8;
   --paper: #fffdf8;
-  --line: rgba(16, 35, 27, 0.12);
-  --lime: #c8f169;
+  --line: rgba(90, 20, 15, 0.13);
+  --lime: #f0cdc7;
+  --rose: #a42629;
   --amber: #f0b35a;
-  --muted: #6c7a72;
+  --muted: #8a746c;
   --font-sans: 'Segoe UI', 'Aptos', system-ui, -apple-system, sans-serif;
   --font-display: Georgia, 'Times New Roman', serif;
   --font-mono: 'Cascadia Code', Consolas, 'Courier New', monospace;

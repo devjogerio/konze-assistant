@@ -22,7 +22,7 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #133526;
+  background: #5c100d;
   color: #fff;
 }
 
@@ -133,7 +133,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: 22px;
-  background: linear-gradient(150deg, #1b4634, #0c241a);
+  background: linear-gradient(150deg, #711310, #450b09);
   color: #fff;
 }
 
@@ -419,7 +419,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: 22px;
-  background: linear-gradient(140deg, #1b4634, #0c241a);
+  background: linear-gradient(140deg, #711310, #450b09);
   color: #fff;
 }
 

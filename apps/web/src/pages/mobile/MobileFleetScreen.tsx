@@ -9,6 +9,14 @@ import {
 } from '../../demo/data';
 import { BILLING_LABEL, excessKm, formatBRL, formatKm } from '../../demo/format';
 import { Icon } from '../../shared/components/Icon';
+import {
+  ConfirmModal,
+  DetailSheet,
+  FormField,
+  FormModal,
+  SheetBlock,
+  SheetRow,
+} from './m-modals';
 import { ProgressBar, ScreenHeader, StatusPill, type Tone } from './screen-parts';
 
 type FleetFilter = 'todos' | 'em_dia' | 'atrasado' | 'revisao';
@@ -25,6 +33,15 @@ const BILLING_TONE: Record<DemoVehicle['billing'], Tone> = {
   pendente: 'info',
   atrasado: 'warn',
 };
+
+type FleetModal =
+  | { kind: 'new' }
+  | { kind: 'detail'; vehicle: DemoVehicle }
+  | { kind: 'edit'; vehicle: DemoVehicle }
+  | { kind: 'delete'; vehicle: DemoVehicle }
+  | { kind: 'photo'; vehicle: DemoVehicle }
+  | { kind: 'pay'; vehicle: DemoVehicle }
+  | null;
 
 function needsMaintenance(vehicle: DemoVehicle): boolean {
   return vehicle.nextMaintenanceKm - vehicle.odometerKm <= 1_000;
@@ -45,23 +62,31 @@ function matchesQuery(vehicle: DemoVehicle, query: string): boolean {
   );
 }
 
-/** Frota no app: busca, filtros por situação e cartões expansíveis com km, bateria e caução. */
+/** Frota no app: busca, filtros e cartões que abrem detalhe completo com ações. */
 export function MobileFleetScreen() {
   const notify = useToast();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FleetFilter>('todos');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [modal, setModal] = useState<FleetModal>(null);
 
   const vehicles = DEMO_VEHICLES.filter(
     (vehicle) => matchesFilter(vehicle, filter) && matchesQuery(vehicle, query),
   );
+  const active = modal?.kind === 'detail' || modal?.kind === 'edit' || modal?.kind === 'delete' || modal?.kind === 'photo' || modal?.kind === 'pay'
+    ? modal.vehicle
+    : null;
 
   return (
     <div className="m-screen">
       <ScreenHeader eyebrow="Operação" title="Frota">
-        <StatusPill tone="muted">
-          {vehicles.length} de {DEMO_VEHICLES.length}
-        </StatusPill>
+        <button
+          type="button"
+          className="m-icon-button"
+          aria-label="Cadastrar veículo"
+          onClick={() => setModal({ kind: 'new' })}
+        >
+          <Icon name="plus" size={18} />
+        </button>
       </ScreenHeader>
 
       <label className="m-search">
@@ -88,29 +113,30 @@ export function MobileFleetScreen() {
             {item.label}
           </button>
         ))}
+        <span className="m-chip m-chip-count" aria-hidden="true">
+          {vehicles.length}/{DEMO_VEHICLES.length}
+        </span>
       </div>
 
       <div className="m-list">
         {vehicles.map((vehicle) => {
-          const expanded = expandedId === vehicle.id;
           const maintenance = needsMaintenance(vehicle);
           const kmPercent = (vehicle.kmWeek / 1_800) * 100;
           const excess = excessKm(vehicle.kmWeek);
-          const depositCents = vehicle.depositPaid * DEPOSIT_INSTALLMENT_CENTS;
           return (
             <article className="m-card m-vehicle" key={vehicle.id}>
               <button
                 type="button"
                 className="m-vehicle-head"
-                aria-expanded={expanded}
-                onClick={() => setExpandedId(expanded ? null : vehicle.id)}
+                aria-label={`Ver detalhes de ${vehicle.plate}`}
+                onClick={() => setModal({ kind: 'detail', vehicle })}
               >
                 <span className="m-plate">{vehicle.plate}</span>
                 <span className="m-vehicle-title">
                   <strong>{vehicle.model}</strong>
                   <small>{vehicle.driver}</small>
                 </span>
-                <span className={`m-chevron${expanded ? ' open' : ''}`}>
+                <span className="m-chevron">
                   <Icon name="chevronRight" size={17} />
                 </span>
               </button>
@@ -155,48 +181,13 @@ export function MobileFleetScreen() {
                 </span>
               </div>
 
-              {expanded ? (
-                <div className="m-vehicle-details">
-                  <div className="m-detail-grid">
-                    <div>
-                      <small>Odômetro</small>
-                      <strong>{formatKm(vehicle.odometerKm)}</strong>
-                    </div>
-                    <div>
-                      <small>Próx. revisão</small>
-                      <strong>{formatKm(vehicle.nextMaintenanceKm)}</strong>
-                    </div>
-                    <div>
-                      <small>Caução</small>
-                      <strong>
-                        {vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS} · {formatBRL(depositCents)}
-                      </strong>
-                    </div>
-                    <div>
-                      <small>Fidelidade</small>
-                      <strong>{Math.min(vehicle.loyaltyWeeks, 25)}/25 semanas</strong>
-                    </div>
-                  </div>
-                  <ProgressBar
-                    value={(vehicle.depositPaid / DEPOSIT_INSTALLMENTS) * 100}
-                    tone="lime"
-                    label={`Caução de ${vehicle.plate}`}
-                  />
-                  {!vehicle.panelPhoto ? (
-                    <button
-                      type="button"
-                      className="m-button m-button-soft"
-                      onClick={() =>
-                        notify(
-                          `Demonstração: pedido de foto do painel enviado para ${vehicle.driver}.`,
-                        )
-                      }
-                    >
-                      <Icon name="camera" size={15} /> Pedir foto do painel
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
+              <button
+                type="button"
+                className="m-button m-button-soft"
+                onClick={() => setModal({ kind: 'detail', vehicle })}
+              >
+                Ver detalhes completos
+              </button>
             </article>
           );
         })}
@@ -209,6 +200,220 @@ export function MobileFleetScreen() {
           </article>
         ) : null}
       </div>
+
+      {/* ---------- Detalhe completo do veículo ---------- */}
+      <DetailSheet
+        open={active !== null && (modal?.kind === 'detail' || modal === null)}
+        onClose={() => setModal(null)}
+        eyebrow={`${active?.driver ?? ''} · ${active?.model ?? ''}`}
+        title={active ? `${active.plate}` : ''}
+        pill={
+          active ? (
+            <StatusPill tone={BILLING_TONE[active.billing]}>{BILLING_LABEL[active.billing]}</StatusPill>
+          ) : null
+        }
+        footer={
+          active ? (
+            <>
+              <button
+                type="button"
+                className="m-button m-button-ghost"
+                onClick={() => setModal({ kind: 'edit', vehicle: active })}
+              >
+                <Icon name="sparkle" size={15} /> Editar
+              </button>
+              {!active.panelPhoto ? (
+                <button
+                  type="button"
+                  className="m-button m-button-forest"
+                  onClick={() => setModal({ kind: 'photo', vehicle: active })}
+                >
+                  <Icon name="camera" size={15} /> Pedir foto
+                </button>
+              ) : active.billing !== 'pago' ? (
+                <button
+                  type="button"
+                  className="m-button m-button-forest"
+                  onClick={() => setModal({ kind: 'pay', vehicle: active })}
+                >
+                  <Icon name="check" size={15} /> Dar baixa
+                </button>
+              ) : (
+                <button type="button" className="m-button m-button-forest" disabled>
+                  Tudo em dia
+                </button>
+              )}
+              <button
+                type="button"
+                className="m-button m-button-danger"
+                aria-label={`Excluir ${active.plate}`}
+                onClick={() => setModal({ kind: 'delete', vehicle: active })}
+              >
+                <Icon name="alert" size={15} /> Excluir
+              </button>
+            </>
+          ) : null
+        }
+      >
+        {active ? (
+          <>
+            <SheetBlock title="Quilometragem e painel">
+              <SheetRow label="Km na semana" value={`${formatKm(active.kmWeek)} / ${formatKm(1_800)}`} />
+              <SheetRow
+                label="Excedente"
+                value={
+                  excessKm(active.kmWeek).km > 0
+                    ? `${excessKm(active.kmWeek).km} km · ${formatBRL(excessKm(active.kmWeek).cents)}`
+                    : 'dentro da franquia'
+                }
+                hint="R$ 0,88/km excedente (regra a confirmar)"
+              />
+              <SheetRow label="Odômetro total" value={formatKm(active.odometerKm)} />
+              <SheetRow
+                label="Foto do painel"
+                value={active.panelPhoto ? 'recebida' : 'pendente'}
+                hint={active.panelPhoto ? 'OCR já registrou a leitura' : 'solicite pelo assistente'}
+              />
+              <ProgressBar
+                value={(active.kmWeek / 1_800) * 100}
+                tone={excessKm(active.kmWeek).km > 0 ? 'danger' : 'forest'}
+                label={`Quilometragem de ${active.plate}`}
+              />
+            </SheetBlock>
+
+            <SheetBlock title="Financeiro">
+              <SheetRow
+                label="Fatura semanal"
+                value="R$ 1.150,00"
+                hint={BILLING_LABEL[active.billing]}
+              />
+              <SheetRow
+                label="Caução"
+                value={`${active.depositPaid}/${DEPOSIT_INSTALLMENTS} · ${formatBRL(active.depositPaid * DEPOSIT_INSTALLMENT_CENTS)}`}
+                hint={`9 parcelas de ${formatBRL(DEPOSIT_INSTALLMENT_CENTS)}`}
+              />
+              <ProgressBar
+                value={(active.depositPaid / DEPOSIT_INSTALLMENTS) * 100}
+                tone="lime"
+                label={`Caução de ${active.plate}`}
+              />
+            </SheetBlock>
+
+            <SheetBlock title="Operação">
+              <SheetRow label="Bateria" value={`${active.battery}%`} />
+              <SheetRow
+                label="Carregador 220V"
+                value={active.chargerOk ? 'conferido' : 'conferir entrega'}
+                hint="R$ 1.500,00 de reposição em caso de avaria"
+              />
+              <SheetRow
+                label="Próxima revisão"
+                value={formatKm(active.nextMaintenanceKm)}
+                hint={
+                  needsMaintenance(active) ? 'alerta de revisão próxima' : 'dentro do previsto'
+                }
+              />
+              <SheetRow
+                label="Fidelidade"
+                value={`${Math.min(active.loyaltyWeeks, 25)}/25 semanas`}
+                hint={active.loyaltyWeeks >= 25 ? '26ª semana grátis liberada' : 'placar semanal no WhatsApp'}
+              />
+            </SheetBlock>
+
+            <p className="m-inline-note">
+              Em produção, o detalhe traz o contrato com snapshot das regras, histórico de leituras
+              e trilha de auditoria (KZ-211 a KZ-213).
+            </p>
+          </>
+        ) : null}
+      </DetailSheet>
+
+      {/* ---------- Cadastrar veículo ---------- */}
+      <FormModal
+        open={modal?.kind === 'new'}
+        onClose={() => setModal(null)}
+        eyebrow="Frota"
+        title="Cadastrar veículo"
+        submitLabel="Cadastrar"
+        onSubmit={() => notify('Demonstração: veículo cadastrado (nada é persistido).')}
+      >
+        <FormField label="Placa">
+          <input name="plate" placeholder="KZA0C11" required />
+        </FormField>
+        <FormField label="Modelo">
+          <input name="model" placeholder="Onix 1.0 LT" required />
+        </FormField>
+        <FormField label="Motorista">
+          <input name="driver" placeholder="Nome completo" required />
+        </FormField>
+        <FormField label="Plano">
+          <select name="plan" defaultValue="semanal">
+            <option value="semanal">Semanal · R$ 1.150,00</option>
+            <option value="mensal">Mensal (a definir)</option>
+          </select>
+        </FormField>
+      </FormModal>
+
+      {/* ---------- Editar veículo ---------- */}
+      <FormModal
+        open={modal?.kind === 'edit' && active !== null}
+        onClose={() => setModal(null)}
+        eyebrow={`${active?.plate ?? ''} · edição`}
+        title="Editar veículo"
+        submitLabel="Salvar alterações"
+        onSubmit={() => notify('Demonstração: alterações salvas (nada é persistido).')}
+      >
+        <FormField label="Modelo">
+          <input name="model" defaultValue={active?.model ?? ''} required />
+        </FormField>
+        <FormField label="Motorista">
+          <input name="driver" defaultValue={active?.driver ?? ''} required />
+        </FormField>
+        <FormField label="Situação da fatura">
+          <select name="billing" defaultValue={active?.billing ?? 'pago'}>
+            <option value="pago">Em dia</option>
+            <option value="pendente">Pendente</option>
+            <option value="atrasado">Atrasado</option>
+          </select>
+        </FormField>
+        <FormField label="Bateria (%)">
+          <input name="battery" type="number" min={0} max={100} defaultValue={active?.battery ?? 0} />
+        </FormField>
+      </FormModal>
+
+      {/* ---------- Excluir veículo ---------- */}
+      <ConfirmModal
+        open={modal?.kind === 'delete' && active !== null}
+        onClose={() => setModal(null)}
+        title={`Excluir ${active?.plate ?? ''}?`}
+        icon="alert"
+        danger
+        confirmLabel="Excluir veículo"
+        message={`O veículo ${active?.model ?? ''} (${active?.driver ?? ''}) sairia da frota com registro auditado. Contratos ativos exigem quitação antes da remoção.`}
+        onConfirm={() => notify('Demonstração: exclusão registrada com auditoria (fictícia).')}
+      />
+
+      {/* ---------- Pedir foto do painel ---------- */}
+      <ConfirmModal
+        open={modal?.kind === 'photo' && active !== null}
+        onClose={() => setModal(null)}
+        title="Pedir foto do painel"
+        icon="camera"
+        confirmLabel="Enviar pedido"
+        message={`${active?.driver ?? ''} receberá o pedido de foto do painel com o carro ligado (km total e bateria).`}
+        onConfirm={() => notify('Demonstração: pedido de foto enviado (fictício).')}
+      />
+
+      {/* ---------- Registrar pagamento ---------- */}
+      <ConfirmModal
+        open={modal?.kind === 'pay' && active !== null}
+        onClose={() => setModal(null)}
+        title="Dar baixa na fatura"
+        icon="check"
+        confirmLabel="Confirmar baixa"
+        message={`Fatura semanal de R$ 1.150,00 de ${active?.driver ?? ''} (${active?.plate ?? ''}) marcada como paga com trilha de auditoria.`}
+        onConfirm={() => notify('Demonstração: baixa registrada com auditoria (fictícia).')}
+      />
     </div>
   );
 }

@@ -7,9 +7,9 @@
   min-height: 100vh;
   padding: 40px clamp(20px, 5vw, 72px);
   background:
-    radial-gradient(circle at 18% 18%, rgba(200, 241, 105, 0.16), transparent 34%),
-    radial-gradient(circle at 82% 88%, rgba(200, 241, 105, 0.08), transparent 32%),
-    linear-gradient(160deg, #14372a 0%, #0a1d15 62%, #102a20 100%);
+    radial-gradient(circle at 18% 18%, rgba(164, 38, 41, 0.24), transparent 34%),
+    radial-gradient(circle at 82% 88%, rgba(164, 38, 41, 0.14), transparent 32%),
+    linear-gradient(160deg, #5c1310 0%, #3a0a07 62%, #47100d 100%);
   color: #fff;
 }
 
@@ -224,7 +224,7 @@
 }
 
 .tab-link.active .tab-icon {
-  background: rgba(23, 62, 46, 0.1);
+  background: rgba(138, 17, 16, 0.1);
 }
 
 .m-toast {
@@ -306,7 +306,7 @@
 }
 
 .m-pill-muted {
-  background: rgba(16, 35, 27, 0.07);
+  background: rgba(90, 20, 15, 0.07);
   color: var(--ink-soft);
 }
 
@@ -314,7 +314,7 @@
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(16, 35, 27, 0.1);
+  background: rgba(90, 20, 15, 0.1);
 }
 
 .m-progress-fill {
@@ -436,10 +436,10 @@
 .m-plate {
   flex: none;
   padding: 4px 6px;
-  border: 1.5px solid #2f3b35;
+  border: 1.5px solid #4a2b24;
   border-radius: 6px;
   background: #fff;
-  color: #1c2a23;
+  color: #241009;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 700;
@@ -504,7 +504,7 @@
 }
 
 .m-button-soft {
-  background: rgba(23, 62, 46, 0.08);
+  background: rgba(138, 17, 16, 0.08);
   color: var(--forest);
 }
 

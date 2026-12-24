@@ -18,7 +18,8 @@ export type IconName =
   | 'plus'
   | 'shield'
   | 'sparkle'
-  | 'external';
+  | 'external'
+  | 'more';
 
 const PATHS: Record<IconName, readonly string[]> = {
   home: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5'],
@@ -58,6 +59,9 @@ const PATHS: Record<IconName, readonly string[]> = {
     'M14 4h6v6',
     'M20 4 11 13',
     'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  ],
+  more: [
+    'M5 12h.01M12 12h.01M19 12h.01',
   ],
 };
 

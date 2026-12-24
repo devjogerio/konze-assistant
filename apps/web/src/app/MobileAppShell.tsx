@@ -75,6 +75,59 @@ function StatusBar() {
   );
 }
 
+/** Tela de abertura do app com a marca; some sozinha após a apresentação. */
+function SplashScreen() {
+  const [leaving, setLeaving] = useState(false);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    const hideTimer = window.setTimeout(() => setLeaving(true), 1_900);
+    const removeTimer = window.setTimeout(() => setGone(true), 2_500);
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, []);
+
+  if (gone) return null;
+  return (
+    <div className={`m-splash${leaving ? ' leaving' : ''}`} aria-hidden={leaving || undefined}>
+      <div className="m-splash-inner">
+        <img
+          className="m-splash-logo"
+          src={`${import.meta.env.BASE_URL}logo.svg`}
+          alt=""
+          draggable={false}
+        />
+        <p className="m-splash-word">KONZE</p>
+        <p className="m-splash-sub">Locação de Veículos</p>
+        <span className="m-splash-bar" />
+      </div>
+    </div>
+  );
+}
+
+/** Aviso fixo no topo: esta apresentação é uma demo funcional de interação e testes. */
+function DemoBanner() {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+
+  return (
+    <div className="m-demo-banner" role="status">
+      <Icon name="sparkle" size={14} />
+      <p>
+        <strong>Demo funcional</strong> · interaja e teste à vontade — dados fictícios, nenhuma
+        cobrança ou mensagem real é enviada.
+      </p>
+      <button type="button" aria-label="Fechar aviso" onClick={() => setDismissed(true)}>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 /** Casca do app mobile: moldura de celular no desktop, tela cheia em dispositivos móveis. */
 export function MobileAppShell() {
   const [toast, setToast] = useState<string | null>(null);
@@ -99,12 +152,15 @@ export function MobileAppShell() {
         <h1>O Assistente Konze no bolso do gestor.</h1>
         <p>
           Fechamento de sábado, foto do painel, comprovante PIX, caução, 26ª semana e sinistros em
-          uma experiência de aplicativo: navegação por abas, cartões de status e conversas com o
-          assistente.
+          uma experiência de aplicativo: navegação por abas, cartões clicáveis com detalhes
+          completos e conversas com o assistente.
         </p>
         <ul className="mobile-intro-list">
           <li>
             <Icon name="check" size={15} /> Visual de app instalável (PWA) com moldura de celular
+          </li>
+          <li>
+            <Icon name="check" size={15} /> Todos os cartões abrem detalhes e ações em modals
           </li>
           <li>
             <Icon name="check" size={15} /> Dados fictícios — nenhuma cobrança real é feita aqui
@@ -132,6 +188,7 @@ export function MobileAppShell() {
           <StatusBar />
           <ToastContext.Provider value={toastValue}>
             <div className="mobile-app">
+              <DemoBanner />
               <main className="mobile-scroll" id="mobile-scroll">
                 <Outlet />
               </main>
@@ -156,6 +213,7 @@ export function MobileAppShell() {
                 ))}
               </nav>
             </div>
+            <SplashScreen />
           </ToastContext.Provider>
         </div>
       </div>
