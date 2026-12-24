@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "konze-ai"
+version = "0.1.0"
+description = "Serviço Python de OCR assistido e atendimento (FAQ) do Assistente Inteligente Konze."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.168.4",
+    "pydantic==2.14.4",
+    "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.29.0",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# O formatador não quebra strings longas em português; a largura é garantida por `ruff format`.
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["konze_ai"]

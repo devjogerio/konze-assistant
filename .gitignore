@@ -1,0 +1,47 @@
+# Dependências
+node_modules/
+.npm/
+
+# Builds e caches
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.turbo/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Uploads locais de desenvolvimento e sessão do WPPConnect
+storage/
+uploads/
+tmp/
+.wppconnect*/
+wppconnect-token*
+
+# Python (serviço services/ai)
+services/ai/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+services/ai/build/
