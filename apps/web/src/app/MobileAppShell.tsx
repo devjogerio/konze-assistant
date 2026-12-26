@@ -156,6 +156,12 @@ function MobileShellContent() {
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  const handleToolbarButtonClick = () => {
+    notify('Ações do toolbar acionadas (demo).');
+    // TODO: Implementar ação específica do toolbar
+    // Ex: abrir menu lateral, navegar para determinada seção, etc.
+  };
+
   const toastValue = useMemo(() => notify, [notify]);
 
   return (
@@ -207,6 +213,13 @@ function MobileShellContent() {
             <div className="mobile-app">
               <DemoBanner />
               <main className="mobile-scroll" id="mobile-scroll">
+                <div className="mobile-toolbar">
+                  <header className="mobile-toolbar-header">
+                    <button className="mobile-toolbar-button" onClick={handleToolbarButtonClick}>
+                      Ações
+                    </button>
+                  </header>
+                </div>
                 <Outlet />
               </main>
               {toast ? (
