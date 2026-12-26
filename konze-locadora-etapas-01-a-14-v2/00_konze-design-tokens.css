@@ -1,0 +1,30 @@
+/* ==========================================================================
+   KONZE LOCADORA — DESIGN TOKENS OFICIAIS (LIGHT & DARK MODE)
+   Paleta: Azul Noturno (#0D1620), Azul Ardósia (#162434), Branco Gelo (#F8FAFC),
+           Vinho Borgonha (#7A1C24), Vinho Rubi (#D63A49),
+           Verde Esmeralda (#1E825C) e Verde Menta (#34D399)
+   ========================================================================== */
+
+:root {
+  --bg-primary: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --brand-wine: #7A1C24;
+  --brand-wine-hover: #5E141B;
+  --text-primary: #13293D;
+  --text-secondary: #475569;
+  --ev-green: #1E825C;
+  --ev-green-soft: #E6F4EE;
+  --border-subtle: #E2E8F0;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0D1620;
+  --bg-surface: #162434;
+  --brand-wine: #D63A49;
+  --brand-wine-hover: #E05260;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --ev-green: #34D399;
+  --ev-green-soft: rgba(52, 211, 153, 0.15);
+  --border-subtle: #24364B;
+}

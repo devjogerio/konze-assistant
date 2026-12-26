@@ -198,11 +198,15 @@ export function MobileHomeScreen() {
       {/* ---------- Ações rápidas ---------- */}
       <div className="m-quick-grid">
         {QUICK_ACTIONS.map((action) => {
-          const isPix = action.label === 'PIX QR';
+          const ariaLabel = action.label === 'Cobrar' ? 'Cobrar rápido' :
+            action.label === 'Foto painel' ? 'Tirar foto do painel' :
+            action.label === 'PIX QR' ? 'Realizar cobrança PIX QR' :
+            action.label === 'Sinistro' ? 'Registrar sinistro ou manutenção' : '';
           return (
             <KCard
               key={action.label}
               interactive
+              aria-label={ariaLabel}
               onClick={() => {
                 if (action.label === 'Cobrar') setModal({ kind: 'charge-select' });
                 else if (action.label === 'Foto painel') setModal({ kind: 'photo-select' });

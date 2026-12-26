@@ -238,12 +238,20 @@ function PixChargeSheet({
     }, 700);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') onClose();
+  };
+  
   return (
     <KDetailSheet
       open
       onClose={onClose}
       eyebrow="Cobranças"
       title={`Cobrança PIX${vehicle.driver ? ` • ${vehicle.driver.split(' ')[0]}` : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-describedtext="Digite a chave PIX ou escaneie o código para realizar o pagamento"
+      onKeyDown={handleKeyDown}
       footer={
         <div className="kv-modal-actions">
           <KButton variant="outline" icon={copied ? 'check' : 'copy'} full onClick={handleCopy}>
@@ -362,12 +370,20 @@ function PixChargeSheet({
     }, 700);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') onClose();
+  };
+  
   return (
     <KDetailSheet
       open
       onClose={onClose}
       eyebrow="Cobranças"
       title={`Cobrança PIX${vehicle.driver ? ` • ${vehicle.driver.split(' ')[0]}` : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-describedtext="Digite a chave PIX ou escaneie o código para realizar o pagamento"
+      onKeyDown={handleKeyDown}
       footer={
         <div className="kv-modal-actions">
           <KButton variant="outline" icon={copied ? 'check' : 'copy'} full onClick={handleCopy}>

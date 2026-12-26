@@ -1,0 +1,134 @@
+# =============================================================================
+# Konze Assistant — Docker Compose (desenvolvimento local)
+# Postgres 17 + Redis 7 + API + Worker + Web + IA/OCR
+# =============================================================================
+
+name: konze
+
+services:
+  # --- Banco de dados ---
+  postgres:
+    image: postgres:17-alpine
+    container_name: konze-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-konze}
+      POSTGRES_USER: ${POSTGRES_USER:-konze}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-konze_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - konze_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-konze} -d ${POSTGRES_DB:-konze}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - konze-net
+
+  # --- Filas e cache ---
+  redis:
+    image: redis:7-alpine
+    container_name: konze-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - konze_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - konze-net
+
+  # --- API Node.js (Fastify) ---
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: konze-api
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://konze:konze_dev@konze-postgres:5432/konze}
+      REDIS_URL: ${REDIS_URL:-redis://konze-redis:6379}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://konze-ai:8000}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-cloud_api}
+      SESSION_TTL_MINUTES: ${SESSION_TTL_MINUTES:-480}
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - konze-net
+    volumes:
+      # Monta .env para que mudanças sejam refletidas sem rebuild
+      - .env:/app/.env:ro
+
+  # --- Worker (jobs agendados + outbox) ---
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    container_name: konze-worker
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://konze:konze_dev@konze-postgres:5432/konze}
+      REDIS_URL: ${REDIS_URL:-redis://konze-redis:6379}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://konze-ai:8000}
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - konze-net
+
+  # --- Painel Web (React + Vite, servido por nginx em produção; em dev usa Vite) ---
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    container_name: konze-web
+    ports:
+      - "5173:80"
+    environment:
+      VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+      VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - konze-net
+
+  # --- Serviço de IA/OCR (Python + FastAPI) ---
+  ai:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ai
+    container_name: konze-ai
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: 1
+    networks:
+      - konze-net
+
+networks:
+  konze-net:
+    driver: bridge
+
+volumes:
+  konze_postgres_data:
+  konze_redis_data:
