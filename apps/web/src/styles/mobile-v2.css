@@ -136,41 +136,6 @@
   padding: 4px 16px 22px;
 }
 
-/* Barra de toolbar fixa no topo do conteúdo rolável */
-.mobile-toolbar {
-  position: sticky;
-  top: 0;
-  background: var(--kv-overlay);
-  backdrop-filter: blur(3px);
-  z-index: 10;
-  margin: -4px -16px 16px;
-  padding: 8px 16px;
-}
-
-.mobile-toolbar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.mobile-toolbar-button {
-  padding: 8px 16px;
-  background: var(--kv-primary);
-  color: var(--kv-on-primary);
-  border-radius: var(--radius-md);
-  font-size: 0.75rem;
-  font-weight: 500;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 0.2s;
-}
-
-.mobile-toolbar-button:hover {
-  opacity: 0.9;
-}
-
 /* Barra de abas */
 .tab-bar {
   border-top: 1px solid var(--line);
