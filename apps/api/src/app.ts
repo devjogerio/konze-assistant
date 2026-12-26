@@ -7,6 +7,15 @@ import type { WhatsAppProvider } from './integrations/whatsapp/types';
 import { createAuthRepository } from './modules/auth/repository';
 import { createAuthService } from './modules/auth/service';
 import { registerAuthRoutes } from './modules/auth/routes';
+import { createContractsRepository } from './modules/contracts/repository';
+import { createContractsService } from './modules/contracts/service';
+import { registerContractsRoutes } from './modules/contracts/routes';
+import { createDriversRepository } from './modules/drivers/repository';
+import { createDriversService } from './modules/drivers/service';
+import { registerDriversRoutes } from './modules/drivers/routes';
+import { createVehiclesRepository } from './modules/vehicles/repository';
+import { createVehiclesService } from './modules/vehicles/service';
+import { registerVehiclesRoutes } from './modules/vehicles/routes';
 import { registerAiRoutes } from './routes/ai';
 import { healthRoutes } from './routes/health';
 import { registerWhatsAppRoutes } from './routes/whatsapp';
@@ -44,6 +53,25 @@ export function buildApp(
       registerAiRoutes(instance, deps.ai);
       registerWhatsAppRoutes(instance, deps.whatsapp);
       const env = loadApiEnv();
+      if (env.DATABASE_URL) {
+        const db = createDatabase(env.DATABASE_URL).db;
+        const vehiclesRepository = createVehiclesRepository(db);
+        const driversRepository = createDriversRepository(db);
+        registerVehiclesRoutes(instance, createVehiclesService({ repository: vehiclesRepository }));
+        registerDriversRoutes(instance, createDriversService({ repository: driversRepository }));
+        registerContractsRoutes(
+          instance,
+          createContractsService({
+            repository: createContractsRepository(db),
+            vehicleRepository: vehiclesRepository,
+            driverRepository: driversRepository,
+          }),
+        );
+      } else {
+        instance.log.warn(
+          'Módulos de cadastro (veículos, motoristas, contratos) desabilitados: configure DATABASE_URL.',
+        );
+      }
       if (env.DATABASE_URL && env.AUTH_SECRET) {
         registerAuthRoutes(
           instance,
