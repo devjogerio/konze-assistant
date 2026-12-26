@@ -1,4 +1,5 @@
-import { aiServiceStatusSchema, whatsAppStatusSchema } from '@konze/contracts';
+import { aiServiceStatusSchema } from '@konze/contracts/ai';
+import { whatsAppStatusSchema } from '@konze/contracts/whatsapp';
 import { useEffect, useState } from 'react';
 
 import { DEMO_MODE } from '../build';

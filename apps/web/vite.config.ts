@@ -19,6 +19,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@konze/core': fromWeb('../../packages/core/src/index.ts'),
+      '@konze/contracts/ai': fromWeb('../../packages/contracts/src/ai.ts'),
+      '@konze/contracts/whatsapp': fromWeb('../../packages/contracts/src/whatsapp.ts'),
       '@konze/contracts': fromWeb('../../packages/contracts/src/index.ts'),
       '@konze/database': fromWeb('../../packages/database/src/index.ts'),
     },

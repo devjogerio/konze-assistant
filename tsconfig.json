@@ -19,6 +19,8 @@
     "baseUrl": ".",
     "paths": {
       "@konze/core": ["packages/core/src/index.ts"],
+      "@konze/contracts/ai": ["packages/contracts/src/ai.ts"],
+      "@konze/contracts/whatsapp": ["packages/contracts/src/whatsapp.ts"],
       "@konze/contracts": ["packages/contracts/src/index.ts"],
       "@konze/database": ["packages/database/src/index.ts"]
     }
