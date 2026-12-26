@@ -277,6 +277,14 @@ function PixChargeSheet({
         <code className="kv-pix-key">{PIX_KEY}</code>
       </div>
 
+      <section>
+        <h3>Detalhes do PIX QR</h3>
+        <p>Chave PIX: {PIX_KEY}</p>
+        <p>Valor: {formatBRL(amount)}</p>
+        <p>Modelo: {vehicle.model}</p>
+        <p>Placa: {vehicle.plate}</p>
+      </section>
+
       <p className="kv-note">
         <Icon name="shield" size={13} /> Demonstração: o QR Code é ilustrativo e nenhum pagamento
         real é processado.

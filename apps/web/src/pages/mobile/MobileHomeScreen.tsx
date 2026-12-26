@@ -38,7 +38,7 @@ const QUICK_ACTIONS: readonly {
 }[] = [
   { label: 'Cobrar', icon: 'send', tone: 'wine' },
   { label: 'Foto painel', icon: 'camera', tone: 'green' },
-  { label: 'PIX', icon: 'qr', tone: 'amber' },
+  { label: 'PIX QR', icon: 'qr', tone: 'amber' },
   { label: 'Sinistro', icon: 'alert', tone: 'rose' },
 ];
 
@@ -198,7 +198,7 @@ export function MobileHomeScreen() {
       {/* ---------- Ações rápidas ---------- */}
       <div className="m-quick-grid">
         {QUICK_ACTIONS.map((action) => {
-          const isPix = action.label === 'PIX';
+          const isPix = action.label === 'PIX QR';
           return (
             <KCard
               key={action.label}
@@ -206,7 +206,7 @@ export function MobileHomeScreen() {
               onClick={() => {
                 if (action.label === 'Cobrar') setModal({ kind: 'charge-select' });
                 else if (action.label === 'Foto painel') setModal({ kind: 'photo-select' });
-                else if (action.label === 'PIX') setModal({ kind: 'pix' });
+                else if (action.label === 'PIX QR') setModal({ kind: 'pix' });
                 else setModal({ kind: 'incident' });
               }}
             >
