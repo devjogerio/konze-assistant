@@ -6,73 +6,73 @@
 /* ---------- Tokens v2 (tema claro como padrão) ---------- */
 :root {
   --kv-card: var(--bg-surface);
-  --kv-card-2: #f1f5f9;
+  --kv-card-2: #eff6ff;
   --kv-input-bg: #ffffff;
-  --kv-code-bg: #f1f5f9;
-  --kv-track: rgba(19, 41, 61, 0.09);
-  --kv-hover: rgba(122, 28, 36, 0.06);
-  --kv-ring: rgba(122, 28, 36, 0.16);
-  --kv-wine-soft: rgba(122, 28, 36, 0.1);
-  --kv-wine-border: rgba(122, 28, 36, 0.28);
-  --kv-ok-bg: var(--ev-green-soft);
-  --kv-ok-fg: var(--ev-green);
-  --kv-warn-bg: #fef3c7;
-  --kv-warn-fg: #92400e;
-  --kv-warn-text: #b45309;
-  --kv-info-bg: #dbeafe;
-  --kv-info-fg: #1e40af;
-  --kv-info-text: #1d4ed8;
-  --kv-danger-bg: #fee2e2;
-  --kv-danger-fg: #b91c1c;
-  --kv-hero-bg: linear-gradient(140deg, #7a1c24 0%, #4a0f18 100%);
-  --kv-hero-green-bg: linear-gradient(140deg, #1e825c 0%, #0c4f38 100%);
-  --kv-hero-danger-bg: linear-gradient(140deg, #8b1e2a 0%, #3f0d16 100%);
-  --kv-hero-profit-bg: linear-gradient(140deg, #7a1c24 0%, #2b1626 100%);
-  --kv-bubble-out: #e3f5ec;
-  --kv-bubble-out-border: #c5e9d8;
-  --kv-wa-bg: #e9eeec;
-  --kv-tab-bg: rgba(255, 255, 255, 0.94);
-  --kv-toast-bg: #7a1c24;
-  --kv-overlay: rgba(13, 22, 32, 0.5);
+  --kv-code-bg: #f3f4f6;
+  --kv-track: rgba(0, 0, 0, 0.05);
+  --kv-hover: rgba(0, 0, 0, 0.08);
+  --kv-ring: rgba(139, 92, 246, 0.4);
+  --kv-wine-soft: rgba(139, 92, 246, 0.12);
+  --kv-wine-border: rgba(139, 92, 246, 0.3);
+  --kv-ok-bg: rgba(34, 197, 94, 0.14);
+  --kv-ok-fg: #22c55e;
+  --kv-warn-bg: rgba(254, 215, 117, 0.14);
+  --kv-warn-fg: #fbbf24;
+  --kv-warn-text: #eab308;
+  --kv-info-bg: rgba(59, 130, 246, 0.14);
+  --kv-info-fg: #3b82f6;
+  --kv-info-text: #60a5fa;
+  --kv-danger-bg: rgba(239, 68, 68, 0.14);
+  --kv-danger-fg: #f87171;
+  --kv-hero-bg: linear-gradient(140deg, #7f1d1f 0%, #4a0f18 100%);
+  --kv-hero-green-bg: linear-gradient(140deg, #059669 0%, #0891b2 100%);
+  --kv-hero-danger-bg: linear-gradient(140deg, #dc2626 0%, #b91c1c 100%);
+  --kv-hero-profit-bg: linear-gradient(140deg, #7f1d1f 0%, #4a0f18 100%);
+  --kv-bubble-out: #e0f2fe;
+  --kv-bubble-out-border: #a5f3fc;
+  --kv-wa-bg: #f0fdf4;
+  --kv-tab-bg: rgba(255, 255, 255, 0.8);
+  --kv-toast-bg: #dc2626;
+  --kv-overlay: rgba(0, 0, 0, 0.4);
   --kv-stage:
-    radial-gradient(circle at 20% 15%, rgba(122, 28, 36, 0.14), transparent 40%),
-    linear-gradient(160deg, #eef2f7 0%, #dfe6ef 100%);
-  --kv-demo-bg: linear-gradient(90deg, #7a1c24, #5e141b);
+    radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.18), transparent 40%),
+    linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+  --kv-demo-bg: linear-gradient(90deg, #7f1d1f, #4a0f18);
   --kv-splash-bg:
-    radial-gradient(circle at 50% 30%, rgba(122, 28, 36, 0.12), transparent 55%),
-    linear-gradient(165deg, #ffffff 0%, #eef2f7 100%);
+    radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.18), transparent 55%),
+    linear-gradient(165deg, #f8fafc 0%, #e2e8f0 100%);
 }
 
 [data-theme='dark'] {
   --kv-card: var(--bg-surface);
-  --kv-card-2: #12202f;
-  --kv-input-bg: #0f1b29;
-  --kv-code-bg: #0f1b29;
-  --kv-track: rgba(255, 255, 255, 0.1);
-  --kv-hover: rgba(255, 255, 255, 0.05);
-  --kv-ring: rgba(214, 58, 73, 0.3);
-  --kv-wine-soft: rgba(214, 58, 73, 0.16);
-  --kv-wine-border: rgba(214, 58, 73, 0.45);
-  --kv-ok-bg: var(--ev-green-soft);
-  --kv-ok-fg: var(--ev-green);
-  --kv-warn-bg: rgba(251, 191, 36, 0.16);
+  --kv-card-2: #1e293b;
+  --kv-input-bg: #0f172a;
+  --kv-code-bg: #0f172a;
+  --kv-track: rgba(0, 0, 0, 0.3);
+  --kv-hover: rgba(0, 0, 0, 0.2);
+  --kv-ring: rgba(139, 92, 246, 0.4);
+  --kv-wine-soft: rgba(139, 92, 246, 0.14);
+  --kv-wine-border: rgba(139, 92, 246, 0.35);
+  --kv-ok-bg: rgba(34, 197, 94, 0.2);
+  --kv-ok-fg: #22c55e;
+  --kv-warn-bg: rgba(254, 215, 117, 0.18);
   --kv-warn-fg: #fbbf24;
-  --kv-warn-text: #fbbf24;
-  --kv-info-bg: rgba(96, 165, 250, 0.16);
-  --kv-info-fg: #93c5fd;
-  --kv-info-text: #93c5fd;
-  --kv-danger-bg: rgba(248, 113, 113, 0.16);
+  --kv-warn-text: #eab308;
+  --kv-info-bg: rgba(59, 130, 246, 0.2);
+  --kv-info-fg: #3b82f6;
+  --kv-info-text: #60a5fa;
+  --kv-danger-bg: rgba(239, 68, 68, 0.2);
   --kv-danger-fg: #f87171;
-  --kv-hero-bg: linear-gradient(140deg, #5e1b2a 0%, #2a1622 100%);
-  --kv-hero-green-bg: linear-gradient(140deg, #12664b 0%, #0b3b2e 100%);
-  --kv-hero-danger-bg: linear-gradient(140deg, #5e1824 0%, #251520 100%);
-  --kv-hero-profit-bg: linear-gradient(140deg, #4e1a28 0%, #101c2b 100%);
-  --kv-bubble-out: #123b33;
-  --kv-bubble-out-border: rgba(52, 211, 153, 0.28);
-  --kv-wa-bg: #0b141a;
-  --kv-tab-bg: rgba(13, 22, 32, 0.94);
-  --kv-toast-bg: #1e3047;
-  --kv-overlay: rgba(3, 8, 14, 0.68);
+  --kv-hero-bg: linear-gradient(140deg, #7f1d1f 0%, #4a0f18 100%);
+  --kv-hero-green-bg: linear-gradient(140deg, #059669 0%, #0891b2 100%);
+  --kv-hero-danger-bg: linear-gradient(140deg, #dc2626 0%, #b91c1c 100%);
+  --kv-hero-profit-bg: linear-gradient(140deg, #7f1d1f 0%, #4a0f18 100%);
+  --kv-bubble-out: #0e0e14;
+  --kv-bubble-out-border: rgba(52, 211, 153, 0.2);
+  --kv-wa-bg: #0e1521;
+  --kv-tab-bg: rgba(15, 23, 42, 0.9);
+  --kv-toast-bg: #dc2626;
+  --kv-overlay: rgba(0, 0, 0, 0.6);
   --kv-stage:
     radial-gradient(circle at 20% 15%, rgba(214, 58, 73, 0.22), transparent 40%),
     linear-gradient(160deg, #0a121b 0%, #060b11 100%);
