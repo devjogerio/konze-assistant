@@ -16,6 +16,9 @@ import { registerDriversRoutes } from './modules/drivers/routes';
 import { createVehiclesRepository } from './modules/vehicles/repository';
 import { createVehiclesService } from './modules/vehicles/service';
 import { registerVehiclesRoutes } from './modules/vehicles/routes';
+import { createNotificationsRepository } from './modules/notifications/repository';
+import { createNotificationsService } from './modules/notifications/service';
+import { registerNotificationsRoutes } from './modules/notifications/routes';
 import { registerAiRoutes } from './routes/ai';
 import { healthRoutes } from './routes/health';
 import { registerWhatsAppRoutes } from './routes/whatsapp';
@@ -65,6 +68,14 @@ export function buildApp(
             repository: createContractsRepository(db),
             vehicleRepository: vehiclesRepository,
             driverRepository: driversRepository,
+          }),
+        );
+        const notificationsRepository = createNotificationsRepository(db);
+        registerNotificationsRoutes(
+          instance,
+          createNotificationsService({
+            repository: notificationsRepository,
+            sendText: (to, text) => deps.whatsapp.sendText(to, text),
           }),
         );
       } else {
