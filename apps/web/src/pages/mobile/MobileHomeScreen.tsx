@@ -215,11 +215,6 @@ export function MobileHomeScreen() {
               </span>
               <span style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--ink)' }}>
                 {action.label}
-                {isPix && (
-                  <span className="m-quick-pix-badge">
-                    <small>QR exibível no modal</small>
-                  </span>
-                )}
               </span>
             </KCard>
           );
