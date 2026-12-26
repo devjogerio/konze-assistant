@@ -16,6 +16,12 @@ import { registerDriversRoutes } from './modules/drivers/routes';
 import { createVehiclesRepository } from './modules/vehicles/repository';
 import { createVehiclesService } from './modules/vehicles/service';
 import { registerVehiclesRoutes } from './modules/vehicles/routes';
+import { createNotificationsRepository } from './modules/notifications/repository';
+import { createNotificationsService } from './modules/notifications/service';
+import { registerNotificationsRoutes } from './modules/notifications/routes';
+import { createWhatsAppRepository } from './modules/whatsapp/repository';
+import { createWhatsAppWebhookService } from './modules/whatsapp/service';
+import { registerWhatsAppWebhookRoutes } from './modules/whatsapp/routes';
 import { registerAiRoutes } from './routes/ai';
 import { healthRoutes } from './routes/health';
 import { registerWhatsAppRoutes } from './routes/whatsapp';
@@ -67,6 +73,16 @@ export function buildApp(
             driverRepository: driversRepository,
           }),
         );
+        const notificationsRepository = createNotificationsRepository(db);
+        registerNotificationsRoutes(
+          instance,
+          createNotificationsService({
+            repository: notificationsRepository,
+            sendText: (to, text) => deps.whatsapp.sendText(to, text),
+          }),
+        );
+        const whatsappRepository = createWhatsAppRepository(db);
+        registerWhatsAppWebhookRoutes(instance, createWhatsAppWebhookService(whatsappRepository));
       } else {
         instance.log.warn(
           'Módulos de cadastro (veículos, motoristas, contratos) desabilitados: configure DATABASE_URL.',
