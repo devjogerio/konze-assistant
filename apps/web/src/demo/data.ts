@@ -20,6 +20,25 @@ export const UNIVERSO_PHONE = '0800 222 8000';
 export const UNIVERSO_REGISTRATION = '1641362';
 
 export type BillingStatus = 'pago' | 'pendente' | 'atrasado';
+
+export type DemoProfile = {
+  id: string;
+  photoUrl: string;
+  displayName: string;
+  email: string;
+  phone: string;
+  notificationPreferences: NotificationPreferences;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export interface NotificationPreferences {
+  emailNotifications: boolean;
+  whatsappNotifications: boolean;
+  newVehicleNotifications: boolean;
+  billingNotifications: boolean;
+  incidentNotifications: boolean;
+}
 export type VehicleStatus = 'locado' | 'devolucao' | 'disponivel';
 export type PaymentMethod = 'PIX' | 'Cartão' | 'Dinheiro';
 

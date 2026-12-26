@@ -18,6 +18,7 @@ import {
   type BillingStatus,
   type DemoActivity,
   type DemoIncident,
+  type DemoProfile,
   type DemoThread,
   type DemoVehicle,
   type MessageTemplate,
@@ -411,6 +412,7 @@ export interface DemoState {
   readonly settings: OperationalSettings;
   readonly incidents: readonly DemoIncident[];
   readonly activities: readonly DemoActivity[];
+  readonly profile: DemoProfile;
 }
 
 export function createInitialState(): DemoState {
@@ -424,6 +426,22 @@ export function createInitialState(): DemoState {
     settings: { ...DEFAULT_SETTINGS },
     incidents: DEMO_INCIDENTS.map((incident) => ({ ...incident })),
     activities: RECENT_ACTIVITY.map((activity) => ({ ...activity })),
+    profile: {
+      id: 'user-default',
+      photoUrl: '/logo.svg',
+      displayName: 'Gestor Konze',
+      email: 'gestor@konze.locadora',
+      phone: '+55 11 99999-9999',
+      notificationPreferences: {
+        emailNotifications: true,
+        whatsappNotifications: true,
+        newVehicleNotifications: true,
+        billingNotifications: true,
+        incidentNotifications: true,
+      },
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
   };
 }
 
@@ -482,7 +500,8 @@ export type DemoAction =
   | { type: 'REGISTER_INCIDENT'; draft: NewIncidentDraft }
   | { type: 'UPDATE_INCIDENT'; id: string; status: DemoIncident['status'] }
   | { type: 'SET_CHARGER_DELIVERED'; id: string; delivered: boolean }
-  | { type: 'ADD_ACTIVITY'; text: string; tone?: DemoActivity['tone'] };
+  | { type: 'ADD_ACTIVITY'; text: string; tone?: DemoActivity['tone'] }
+  | { type: 'SAVE_PROFILE'; profile: DemoProfile };
 
 function makeId(prefix: string): string {
   const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
@@ -856,6 +875,19 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
 
     case 'ADD_ACTIVITY': {
       return { ...state, activities: pushActivity(state.activities, action.text, action.tone ?? 'info') };
+    }
+
+    case 'SAVE_PROFILE': {
+      const { profile } = action;
+      if (!profile) return state;
+      return {
+        ...state,
+        profile: {
+          ...state.profile,
+          ...profile,
+          updatedAt: new Date(),
+        },
+      };
     }
 
     default:

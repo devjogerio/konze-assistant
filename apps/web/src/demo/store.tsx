@@ -44,7 +44,10 @@ export function loadDemoState(): DemoState {
       isRecord(parsed.settings)
         ? { ...initial.settings, ...(parsed.settings as Partial<DemoState['settings']>) }
         : initial.settings;
-    return { vehicles, threads, templates, settings, incidents, activities };
+    const profile = isRecord(parsed.profile)
+      ? { ...initial.profile, ...(parsed.profile as Partial<DemoState['profile']>) }
+      : initial.profile;
+    return { vehicles, threads, templates, settings, incidents, activities, profile };
   } catch {
     return initial;
   }
