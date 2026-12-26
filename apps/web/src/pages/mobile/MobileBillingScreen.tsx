@@ -377,11 +377,9 @@ export function MobileBillingScreen() {
       />
 
       {/* ---------- Modal Cobrança PIX (mockup 08) ---------- */}
-      <PixBaseModal
+      <PixChargeModal
         open={modal?.kind === 'pix' && active !== null}
         onClose={closeModal}
-        title="Cobrança PIX"
-        amount={active?.billingAmountCents ?? 0}
         vehicle={active}
       />
 

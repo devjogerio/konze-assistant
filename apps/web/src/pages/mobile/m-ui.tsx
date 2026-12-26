@@ -302,76 +302,128 @@ type DemoThreadPatch = {
 };
 
 /* ==========================================================================
-   Modal Base PIX (mockup 08/13) - Base para todas as cobranças PIX
+   Modal Cobrança PIX (mockup 08)
    ========================================================================== */
 
-export function PixBaseModal({
+export function PixChargeModal({
   open,
   onClose,
-  title,
-  amount,
   vehicle,
 }: {
   readonly open: boolean;
   readonly onClose: () => void;
-  readonly title: string;
-  readonly amount: number;
   readonly vehicle: DemoVehicle | null;
 }) {
   if (!open || !vehicle) return null;
-  return <PixBaseSheet key={vehicle?.id} onClose={onClose} title={title} amount={amount} vehicle={vehicle} />;
+  return <PixChargeSheet key={vehicle.id} onClose={onClose} vehicle={vehicle} />;
 }
 
-function PixBaseSheet({
+function PixChargeSheet({
   onClose,
-  title,
-  amount,
   vehicle,
 }: {
   readonly onClose: () => void;
-  readonly title: string;
-  readonly amount: number;
-  readonly vehicle: DemoVehicle | null;
+  readonly vehicle: DemoVehicle;
 }) {
   const notify = useToast();
-  const { dispatch } = useDemoStore();
-  const statusLabel = INVOICE_LABEL[vehicle?.billing];
+  const { state, dispatch } = useDemoStore();
+  const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const amount = vehicle.billingAmountCents;
+  const statusLabel = INVOICE_LABEL[vehicle.billing];
+  const payload = buildPixPayload(vehicle.plate, amount);
+
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(PIX_KEY);
+    if (ok) {
+      setCopied(true);
+      notify(`Chave PIX copiada: ${PIX_KEY}`);
+    } else {
+      notify(`Chave PIX (demo): ${PIX_KEY}`);
+    }
+  };
+
+  const handleSend = () => {
+    if (sending || sent) return;
+    setSending(true);
+    window.setTimeout(() => {
+      const thread = state.threads.find((item) => item.plate === vehicle.plate);
+      const text = `Olá ${vehicle.driver || 'motorista'}, segue a cobrança PIX de ${formatBRL(amount)} referente ao veículo ${vehicle.plate} (${vehicle.model}). Chave PIX: ${PIX_KEY}. Envie o comprovante por aqui!`;
+      const presentation: DemoThreadPatch = {
+        title: 'Cobrança PIX enviada',
+        meta: `${formatBRL(amount)} • aguardando comprovante`,
+        state: 'Cobrança enviada',
+        tone: 'warn',
+      };
+      if (thread) {
+        dispatch({
+          type: 'ADD_THREAD_MESSAGE',
+          threadId: thread.id,
+          from: 'assistant',
+          text,
+          patch: presentation,
+        });
+      } else {
+        dispatch({
+          type: 'ADD_ACTIVITY',
+          text: `Cobrança PIX de ${formatBRL(amount)} preparada para ${vehicle.driver || vehicle.plate}`,
+          tone: 'info',
+        });
+      }
+      setSending(false);
+      setSent(true);
+      notify('Cobrança PIX enviada no WhatsApp (demo).');
+    }, 700);
+  };
 
   return (
     <KDetailSheet
       open
       onClose={onClose}
-      eyebrow="Financeiro"
-      title={title}
+      eyebrow="Cobranças"
+      title={`Cobrança PIX${vehicle.driver ? ` • ${vehicle.driver.split(' ')[0]}` : ''}`}
       footer={
         <div className="kv-modal-actions">
-          <KButton variant="ghost" icon="x" full onClick={onClose}>
-            Fechar
+          <KButton variant="outline" icon={copied ? 'check' : 'copy'} full onClick={handleCopy}>
+            {copied ? 'Chave copiada' : 'Copiar chave PIX'}
           </KButton>
-          <KButton variant="primary" icon="send" full onClick={() => dispatch({ type: 'REGISTER_PAYMENT', id: vehicle?.id, method: 'PIX' })}>
-            Confirmar PIX
+          <KButton
+            variant="primary"
+            icon="send"
+            full
+            disabled={sending || sent}
+            onClick={handleSend}
+          >
+            {sending ? 'Enviando...' : sent ? 'Enviado no WhatsApp' : 'Enviar no WhatsApp'}
           </KButton>
         </div>
       }
     >
-      <div className="kv-pix-base-head">
-        <span className="kv-pix-base-model">{vehicle?.model}</span>
-        <strong className="kv-pix-base-amount">{formatBRL(amount)}</strong>
-        <span className="kv-pix-base-plate">{vehicle?.plate}</span>
+      <div className="kv-pix-head">
+        <span className="kv-pix-model">
+          {vehicle.model} <small>• {vehicle.plate}</small>
+        </span>
+        <strong className="kv-pix-amount">{formatBRL(amount)}</strong>
+        <span className="kv-pix-sub">
+          Fechamento semanal • {statusLabel.toLowerCase()}
+        </span>
       </div>
 
-      <div className="kv-pix-base-qr-card">
-        <PseudoQr seed={buildPixPayload(vehicle?.plate ?? 'konze', amount)} />
-        <p>Aponte a câmera para pagar</p>
-        <code className="kv-pix-base-key">{PIX_KEY}</code>
+      <div className="kv-pix-qr-card">
+        <PseudoQr seed={payload} />
+        <p>Aponte a câmera para pagar ou copie o código</p>
+        <code className="kv-pix-key">{PIX_KEY}</code>
       </div>
 
-      <div className="kv-pix-base-details">
+      <section>
+        <h3>Detalhes do PIX QR</h3>
         <p>Chave PIX: {PIX_KEY}</p>
         <p>Valor: {formatBRL(amount)}</p>
-        <p>Modelo: {vehicle?.model}</p>
-        <p>Placa: {vehicle?.plate}</p>
-      </div>
+        <p>Modelo: {vehicle.model}</p>
+        <p>Placa: {vehicle.plate}</p>
+      </section>
 
       <p className="kv-note">
         <Icon name="shield" size={13} /> Demonstração: o QR Code é ilustrativo e nenhum pagamento real é processado.
