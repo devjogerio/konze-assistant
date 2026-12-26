@@ -9,8 +9,10 @@ import {
 } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 
+import { DemoStoreProvider } from '../demo/store';
 import { Icon, type IconName } from '../shared/components/Icon';
 import { DEMO_MODE, formatBuildTime } from '../shared/build';
+import { ThemeProvider, useTheme } from './theme';
 
 const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/app', label: 'Início', icon: 'home', end: true },
@@ -23,7 +25,7 @@ const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean 
 type Notify = (message: string) => void;
 const ToastContext = createContext<Notify>(() => undefined);
 
-/** Mostra uma confirmação breve dentro do app (ações da demonstração não persistem dados). */
+/** Mostra uma confirmação breve dentro do app (ações da demonstração não persistem dados reais). */
 export function useToast(): Notify {
   return useContext(ToastContext);
 }
@@ -81,8 +83,8 @@ function SplashScreen() {
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    const hideTimer = window.setTimeout(() => setLeaving(true), 1_900);
-    const removeTimer = window.setTimeout(() => setGone(true), 2_500);
+    const hideTimer = window.setTimeout(() => setLeaving(true), 1_700);
+    const removeTimer = window.setTimeout(() => setGone(true), 2_300);
     return () => {
       window.clearTimeout(hideTimer);
       window.clearTimeout(removeTimer);
@@ -96,7 +98,7 @@ function SplashScreen() {
         <img
           className="m-splash-logo"
           src={`${import.meta.env.BASE_URL}logo.svg`}
-          alt=""
+          alt="Konze — Locação de Veículos"
           draggable={false}
         />
         <p className="m-splash-word">KONZE</p>
@@ -107,9 +109,10 @@ function SplashScreen() {
   );
 }
 
-/** Aviso fixo no topo: esta apresentação é uma demo funcional de interação e testes. */
+/** Aviso fixo no topo: demonstração funcional + alternador de tema claro/escuro. */
 function DemoBanner() {
   const [dismissed, setDismissed] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   if (dismissed) return null;
 
   return (
@@ -119,19 +122,31 @@ function DemoBanner() {
         <strong>Demo funcional</strong> · interaja e teste à vontade — dados fictícios, nenhuma
         cobrança ou mensagem real é enviada.
       </p>
-      <button type="button" aria-label="Fechar aviso" onClick={() => setDismissed(true)}>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+      <button
+        type="button"
+        className="m-demo-icon-btn"
+        aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+        title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+        onClick={toggleTheme}
+      >
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={13} />
+      </button>
+      <button
+        type="button"
+        className="m-demo-icon-btn"
+        aria-label="Fechar aviso"
+        onClick={() => setDismissed(true)}
+      >
+        <Icon name="x" size={12} />
       </button>
     </div>
   );
 }
 
-/** Casca do app mobile: moldura de celular no desktop, tela cheia em dispositivos móveis. */
-export function MobileAppShell() {
+function MobileShellContent() {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const { theme, toggleTheme } = useTheme();
 
   const notify = useCallback<Notify>((message) => {
     setToast(message);
@@ -151,30 +166,32 @@ export function MobileAppShell() {
         </span>
         <h1>O Assistente Konze no bolso do gestor.</h1>
         <p>
-          Fechamento de sábado, foto do painel, comprovante PIX, caução, 26ª semana e sinistros em
-          uma experiência de aplicativo: navegação por abas, cartões clicáveis com detalhes
-          completos e conversas com o assistente.
+          Fechamento de sábado, cobrança PIX, foto do painel com leitura IA, caução, 26ª semana
+          grátis, quilometragem excedente, sinistros e carregador 220V em uma experiência de
+          aplicativo com temas escuro e claro.
         </p>
         <ul className="mobile-intro-list">
           <li>
             <Icon name="check" size={15} /> Visual de app instalável (PWA) com moldura de celular
           </li>
           <li>
-            <Icon name="check" size={15} /> Todos os cartões abrem detalhes e ações em modals
+            <Icon name="check" size={15} /> Todos os cartões abrem ações e detalhes completos
           </li>
           <li>
             <Icon name="check" size={15} /> Dados fictícios — nenhuma cobrança real é feita aqui
           </li>
           <li>
-            <Icon name="check" size={15} /> Publicado a cada atualização do repositório
+            <Icon name="check" size={15} /> Tema {theme === 'dark' ? 'escuro' : 'claro'} ativo ·
+            alternável no topo do app
           </li>
         </ul>
         <div className="mobile-intro-actions">
-          <Link className="button button-primary" to="/">
-            Ver painel web
-          </Link>
+          <button type="button" className="button button-primary" onClick={toggleTheme}>
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />{' '}
+            {theme === 'dark' ? 'Ver no tema claro' : 'Ver no tema escuro'}
+          </button>
           <Link className="button button-ghost" to="/">
-            Roadmap e módulos
+            Ver painel web
           </Link>
         </div>
         <p className="mobile-intro-stamp">
@@ -218,5 +235,16 @@ export function MobileAppShell() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Casca do app mobile: tema, estado demo, splash e navegação por abas. */
+export function MobileAppShell() {
+  return (
+    <ThemeProvider>
+      <DemoStoreProvider>
+        <MobileShellContent />
+      </DemoStoreProvider>
+    </ThemeProvider>
   );
 }

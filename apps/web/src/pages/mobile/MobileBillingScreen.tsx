@@ -1,477 +1,582 @@
-import { useState } from 'react';
+/**
+ * Konze Mobile — Tela Cobranças (mockups 06/08/09/13)
+ * Resumo do fechamento, faturas da semana com Cobrar PIX, menu de opções de cobrança
+ * (QR PIX, lembrete WhatsApp, pagamento manual, prorrogar, dar baixa) e atalhos
+ * para caução, 26ª semana grátis, quilometragem excedente e lucro por placa.
+ */
+
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { useToast } from '../../app/MobileAppShell';
+import { summarizeFleet, type DemoVehicle, type PaymentMethod } from '../../demo/data';
 import {
-  DEMO_VEHICLES,
-  DEPOSIT_INSTALLMENT_CENTS,
-  DEPOSIT_INSTALLMENTS,
-  WEEKLY_AMOUNT_CENTS,
-  type DemoVehicle,
-  summarizeFleet,
-} from '../../demo/data';
-import { BILLING_LABEL, formatBRL, formatKm } from '../../demo/format';
-import { Icon } from '../../shared/components/Icon';
+  INVOICE_LABEL,
+  formatBRL,
+  formatCentsInput,
+  invoiceBadge,
+  nextSaturdayLabel,
+  parseBRLToCents,
+} from '../../demo/format';
 import {
-  ConfirmModal,
-  DetailSheet,
-  FormField,
-  FormModal,
-  SelectModal,
-  SheetBlock,
-  SheetRow,
-  type SelectOption,
-} from './m-modals';
-import { ProgressBar, ScreenHeader, SectionTitle, StatusPill, type Tone } from './screen-parts';
-
-const BILLING_TONE: Record<DemoVehicle['billing'], Tone> = {
-  pago: 'ok',
-  pendente: 'info',
-  atrasado: 'warn',
-};
+  validatePaymentAmount,
+  type FieldErrors,
+} from '../../demo/operations';
+import { useDemoStore } from '../../demo/store';
+import { Icon, type IconName } from '../../shared/components/Icon';
+import {
+  KButton,
+  KConfirmModal,
+  KDetailSheet,
+  KEmptyState,
+  KProgress,
+  KSheetBlock,
+  KSheetRow,
+} from '../../shared/components/mobile-components';
+import {
+  ActionSheet,
+  PixChargeModal,
+  VehicleSummary,
+  useThreadQuickAction,
+  type ActionItem,
+} from './m-ui';
 
 type BillingModal =
+  | { kind: 'actions'; id: string }
+  | { kind: 'pix'; id: string }
+  | { kind: 'pay'; id: string }
+  | { kind: 'postpone'; id: string }
+  | { kind: 'waive'; id: string }
+  | { kind: 'cancel'; id: string }
+  | { kind: 'settle'; id: string }
   | { kind: 'summary' }
-  | { kind: 'invoice'; vehicle: DemoVehicle }
-  | { kind: 'pay'; vehicle: DemoVehicle }
-  | { kind: 'edit'; vehicle: DemoVehicle }
-  | { kind: 'waive'; vehicle: DemoVehicle }
-  | { kind: 'cancel'; vehicle: DemoVehicle }
-  | { kind: 'deposit' }
-  | { kind: 'deposit-select' }
-  | { kind: 'deposit-confirm'; plate: string }
-  | { kind: 'loyalty' }
-  | { kind: 'loyalty-send' }
   | null;
 
-/** Cobranças no app: fechamento, faturas, caução e fidelidade com detalhes e ações. */
+type BillingFilter = 'todas' | 'abertas' | 'pagas';
+
+const QUICK_LINKS: readonly { to: string; label: string; hint: string; icon: IconName; tone: string }[] = [
+  { to: '/app/operacao/caucao', label: 'Caução', hint: '9 parcelas', icon: 'shield', tone: 'green' },
+  { to: '/app/operacao/fidelidade', label: '26ª semana', hint: 'placar grátis', icon: 'sparkle', tone: 'wine' },
+  { to: '/app/operacao/quilometragem', label: 'KM excedente', hint: 'R$ 0,88/km', icon: 'car', tone: 'amber' },
+  { to: '/app/operacao/lucro', label: 'Lucro', hint: 'por placa', icon: 'chart', tone: 'info' },
+];
+
+function invoiceTone(vehicle: DemoVehicle): 'ok' | 'warn' | 'info' {
+  if (vehicle.billing === 'pago') return 'ok';
+  if (vehicle.billing === 'atrasado') return 'warn';
+  return 'info';
+}
+
 export function MobileBillingScreen() {
+  const navigate = useNavigate();
   const notify = useToast();
-  const summary = summarizeFleet();
-  const eligible = DEMO_VEHICLES.filter((vehicle) => vehicle.loyaltyWeeks >= 25);
-  const depositTotalCents = DEPOSIT_INSTALLMENT_CENTS * DEPOSIT_INSTALLMENTS;
+  const { state, dispatch } = useDemoStore();
+  const quickAction = useThreadQuickAction();
   const [modal, setModal] = useState<BillingModal>(null);
-  const donutStyle = {
-    background: `conic-gradient(var(--lime) ${summary.paidPercent * 3.6}deg, rgba(255,255,255,0.12) 0deg)`,
-  };
+  const [filter, setFilter] = useState<BillingFilter>('todas');
+  const [payMethod, setPayMethod] = useState<PaymentMethod>('PIX');
+  const [payAmount, setPayAmount] = useState('');
+  const [payErrors, setPayErrors] = useState<FieldErrors>({});
+  const [postponeDays, setPostponeDays] = useState('7');
+  const [postponeError, setPostponeError] = useState<string | null>(null);
+  const [sendingId, setSendingId] = useState<string | null>(null);
+
+  const summary = useMemo(() => summarizeFleet(state.vehicles), [state.vehicles]);
+  const billable = useMemo(
+    () =>
+      state.vehicles.filter((vehicle) => {
+        if (vehicle.billingAmountCents <= 0) return false;
+        if (filter === 'abertas') return vehicle.billing !== 'pago';
+        if (filter === 'pagas') return vehicle.billing === 'pago';
+        return true;
+      }),
+    [state.vehicles, filter],
+  );
 
   const active =
-    modal?.kind === 'invoice' || modal?.kind === 'pay' || modal?.kind === 'edit' || modal?.kind === 'waive' || modal?.kind === 'cancel'
-      ? modal.vehicle
+    modal && modal.kind !== 'summary'
+      ? (state.vehicles.find((vehicle) => vehicle.id === modal.id) ?? null)
       : null;
 
-  const vehicleOption = (vehicle: DemoVehicle): SelectOption => ({
-    id: vehicle.id,
-    label: `${vehicle.plate} · ${vehicle.driver}`,
-    description: `Caução ${vehicle.depositPaid}/${DEPOSIT_INSTALLMENTS} parcelas pagas`,
-  });
+  const closeModal = () => setModal(null);
+
+  const openManualPayment = (vehicle: DemoVehicle) => {
+    setPayMethod(vehicle.paidVia ?? 'PIX');
+    setPayAmount(formatCentsInput(vehicle.billingAmountCents));
+    setPayErrors({});
+    setModal({ kind: 'pay', id: vehicle.id });
+  };
+
+  const openPostpone = (vehicle: DemoVehicle) => {
+    setPostponeDays('7');
+    setPostponeError(null);
+    setModal({ kind: 'postpone', id: vehicle.id });
+  };
+
+  const submitManualPayment = () => {
+    if (!active) return;
+    const nextErrors = validatePaymentAmount(payAmount);
+    setPayErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    const cents = parseBRLToCents(payAmount);
+    dispatch({ type: 'REGISTER_PAYMENT', id: active.id, method: payMethod, amountCents: cents });
+    notify(
+      `Pagamento de ${formatBRL(cents)} registrado para ${active.driver || active.plate} (${payMethod}).`,
+    );
+    setModal(null);
+  };
+
+  const submitPostpone = () => {
+    if (!active) return;
+    const days = Number(postponeDays);
+    if (!Number.isInteger(days) || days < 1 || days > 30) {
+      setPostponeError('Informe um número inteiro de 1 a 30 dias.');
+      return;
+    }
+    dispatch({ type: 'POSTPONE_INVOICE', id: active.id, days });
+    notify(`Vencimento de ${active.plate} prorrogado por ${days} dias (demo).`);
+    setModal(null);
+  };
+
+  const sendReminder = (vehicle: DemoVehicle) => {
+    const thread = state.threads.find(
+      (item) => item.plate === vehicle.plate || item.driver === vehicle.driver,
+    );
+    if (!thread) {
+      dispatch({
+        type: 'ADD_ACTIVITY',
+        text: `Lembrete de cobrança enviado para ${vehicle.driver || vehicle.plate} · ${vehicle.plate}`,
+        tone: 'info',
+      });
+      notify(`Lembrete enviado para ${vehicle.driver || vehicle.plate} (demo).`);
+      return;
+    }
+    setSendingId(vehicle.id);
+    window.setTimeout(() => {
+      quickAction(thread.id, vehicle.billing === 'pago' ? 'message' : 'reminder');
+      setSendingId(null);
+    }, 450);
+  };
+
+  const invoiceActions = (vehicle: DemoVehicle): ActionItem[] => [
+    {
+      id: 'pix',
+      icon: 'qr',
+      label: 'Gerar QR Code PIX',
+      description: 'Abre a cobrança com QR Code e chave PIX copiável',
+      onSelect: () => setModal({ kind: 'pix', id: vehicle.id }),
+    },
+    {
+      id: 'reminder',
+      icon: 'send',
+      label: 'Enviar lembrete via WhatsApp',
+      description: `Mensagem automática para ${vehicle.driver || vehicle.plate}`,
+      onSelect: () => sendReminder(vehicle),
+    },
+    {
+      id: 'manual',
+      icon: 'wallet',
+      label: 'Registrar pagamento manual',
+      description: vehicle.billing === 'pago' ? 'Ajustar valor e forma já registrados' : 'Dar baixa total informando forma e valor',
+      onSelect: () => openManualPayment(vehicle),
+    },
+    {
+      id: 'postpone',
+      icon: 'clock',
+      label: 'Prorrogar vencimento',
+      description: 'Adia o fechamento e avisa o motorista',
+      onSelect: () => openPostpone(vehicle),
+    },
+    {
+      id: 'settle',
+      icon: 'check',
+      label: 'Dar baixa na fatura',
+      description:
+        vehicle.billing === 'pago' ? 'Fatura já quitada' : 'Quitar a fatura como paga via PIX',
+      tone: 'ok',
+      onSelect: () => {
+        if (vehicle.billing === 'pago') {
+          notify(`${vehicle.plate} já está com a fatura paga.`);
+        } else {
+          setModal({ kind: 'settle', id: vehicle.id });
+        }
+      },
+    },
+    {
+      id: 'detail',
+      icon: 'fileText',
+      label: 'Ver detalhes da fatura',
+      description: 'Histórico, caução e vínculo com o veículo',
+      onSelect: () => navigate(`/app/cobrancas/${vehicle.id}`),
+    },
+  ];
 
   return (
-    <div className="m-screen">
-      <ScreenHeader eyebrow="Financeiro" title="Cobranças">
-        <StatusPill tone="ok">Sábado · 26/12</StatusPill>
-      </ScreenHeader>
+    <div className="m-screen kv-screen">
+      <header className="kv-head">
+        <div>
+          <span className="kv-eyebrow">Financeiro</span>
+          <h1 className="kv-title">
+            Cobranças <small>• Sábado</small>
+          </h1>
+        </div>
+        <span className="kv-date-chip">
+          <Icon name="clock" size={13} /> {nextSaturdayLabel()}
+        </span>
+      </header>
 
-      <section className="m-hero m-billing-hero" aria-label="Resumo financeiro da semana">
+      {/* ---------- Resumo do fechamento ---------- */}
+      <section className="kv-billing-hero" aria-label="Resumo do fechamento semanal">
         <button
           type="button"
-          className="m-donut"
-          style={donutStyle}
-          role="img"
-          aria-label={`${summary.paidPercent}% recebido — abrir detalhes`}
+          className="kv-billing-main"
           onClick={() => setModal({ kind: 'summary' })}
         >
-          <span>
-            <strong>{summary.paidPercent}%</strong>
-            <small>recebido</small>
+          <span className="kv-billing-open">
+            <strong>{formatBRL(summary.openCents)}</strong>
+            <small>em aberto</small>
+          </span>
+          <span className="kv-billing-caption">
+            Fechamento semanal • {summary.openCount} de {summary.totalVehicles} veículos
+          </span>
+          <KProgress
+            value={summary.paidPercent}
+            tone="green"
+            label={`${summary.paidPercent}% recebido`}
+          />
+          <span className="kv-billing-legend">
+            <span>
+              Recebido <strong>{formatBRL(summary.paidCents)}</strong>
+            </span>
+            <span>
+              Faturado <strong>{formatBRL(summary.billedCents)}</strong>
+            </span>
           </span>
         </button>
-        <div className="m-billing-legend">
-          <button type="button" className="m-legend-item" onClick={() => setModal({ kind: 'summary' })}>
-            <small>Recebido</small>
-            <strong>{formatBRL(summary.paidCents)}</strong>
-          </button>
-          <button type="button" className="m-legend-item" onClick={() => setModal({ kind: 'summary' })}>
-            <small>Em aberto</small>
-            <strong>{formatBRL(summary.openCents)}</strong>
-          </button>
-          <button type="button" className="m-legend-item" onClick={() => setModal({ kind: 'summary' })}>
-            <small>Total da semana</small>
-            <strong>{formatBRL(summary.billedCents)}</strong>
-          </button>
-        </div>
       </section>
 
-      <SectionTitle aside={`${DEMO_VEHICLES.length} faturas`}>Faturas da semana</SectionTitle>
-      <div className="m-list">
-        {DEMO_VEHICLES.map((vehicle) => (
-          <article className="m-card m-invoice" key={vehicle.id}>
-            <button
-              type="button"
-              className="m-invoice-main"
-              onClick={() => setModal({ kind: 'invoice', vehicle })}
-            >
-              <span className="m-plate">{vehicle.plate}</span>
-              <div>
-                <strong>{vehicle.driver}</strong>
-                <small>{vehicle.model}</small>
-              </div>
-            </button>
-            <div className="m-invoice-side">
-              <strong>{formatBRL(WEEKLY_AMOUNT_CENTS)}</strong>
-              <StatusPill tone={BILLING_TONE[vehicle.billing]}>
-                {BILLING_LABEL[vehicle.billing]}
-              </StatusPill>
-            </div>
-            {vehicle.billing !== 'pago' ? (
-              <button
-                type="button"
-                className="m-button m-button-soft m-invoice-action"
-                onClick={() => setModal({ kind: 'invoice', vehicle })}
-              >
-                <Icon name="send" size={15} />{' '}
-                {vehicle.billing === 'atrasado' ? 'Cobrar atraso' : 'Enviar lembrete'}
-              </button>
-            ) : null}
-          </article>
+      {/* ---------- Atalhos operacionais ---------- */}
+      <nav className="kv-quick-grid" aria-label="Atalhos financeiros">
+        {QUICK_LINKS.map((link) => (
+          <button
+            key={link.to}
+            type="button"
+            className="kv-quick-card"
+            onClick={() => navigate(link.to)}
+          >
+            <span className={`kv-quick-icon kv-quick-${link.tone}`}>
+              <Icon name={link.icon} size={18} />
+            </span>
+            <strong>{link.label}</strong>
+            <small>{link.hint}</small>
+          </button>
+        ))}
+      </nav>
+
+      {/* ---------- Filtros ---------- */}
+      <div className="kv-section-head">
+        <h2>Fechamento semanal</h2>
+        <span>
+          {billable.length} {billable.length === 1 ? 'fatura' : 'faturas'}
+        </span>
+      </div>
+      <div className="kv-chips" role="tablist" aria-label="Filtrar faturas">
+        {(['todas', 'abertas', 'pagas'] as const).map((item) => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={filter === item}
+            className={`kv-chip${filter === item ? ' is-active' : ''}`}
+            onClick={() => setFilter(item)}
+          >
+            {item === 'todas' ? 'Todas' : item === 'abertas' ? 'Em aberto' : 'Pagas'}
+          </button>
         ))}
       </div>
 
-      <SectionTitle>Caução</SectionTitle>
-      <article className="m-card">
-        <button
-          type="button"
-          className="m-meter"
-          onClick={() => setModal({ kind: 'deposit' })}
-        >
-          <div className="m-meter-head">
-            <span>
-              9 parcelas de {formatBRL(DEPOSIT_INSTALLMENT_CENTS)} · {formatBRL(depositTotalCents)}{' '}
-              por veículo
-            </span>
-            <strong>{summary.depositPaidAverage}%</strong>
-          </div>
-          <ProgressBar value={summary.depositPaidAverage} tone="lime" label="Caução média da frota" />
-        </button>
-        <div className="m-tags m-tags-spaced">
-          {DEMO_VEHICLES.slice(0, 3).map((vehicle) => (
-            <StatusPill key={vehicle.id} tone="muted">
-              {vehicle.plate} · {vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS}
-            </StatusPill>
-          ))}
-          <StatusPill tone="muted">+{DEMO_VEHICLES.length - 3} veículos</StatusPill>
-        </div>
-        <p className="m-inline-note">
-          Devolução e uso da caução seguem o contrato e passam por análise da Konze.
-        </p>
-      </article>
-
-      <SectionTitle aside={`${eligible.length} elegíveis`}>26ª semana grátis</SectionTitle>
-      <article className="m-card">
-        <button type="button" className="m-card-button" onClick={() => setModal({ kind: 'loyalty' })}>
-          <p className="m-card-text">
-            Motoristas com 25 semanas consecutivas em dia liberam a 26ª semana sem cobrança.
-          </p>
-          <div className="m-list m-list-tight">
-            {DEMO_VEHICLES.slice(0, 4).map((vehicle) => (
-              <div className="m-loyalty-row" key={vehicle.id}>
-                <span className="m-plate">{vehicle.plate}</span>
-                <span className="m-loyalty-name">{vehicle.driver}</span>
-                {vehicle.loyaltyWeeks >= 25 ? (
-                  <StatusPill tone="ok">Semana 26 liberada</StatusPill>
+      {/* ---------- Faturas ---------- */}
+      <div className="kv-list">
+        {billable.map((vehicle) => {
+          const tone = invoiceTone(vehicle);
+          const open = vehicle.billing !== 'pago';
+          const sending = sendingId === vehicle.id;
+          return (
+            <article
+              key={vehicle.id}
+              className={`kv-invoice-card kv-invoice-${tone}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`${vehicle.driver || vehicle.model}, ${vehicle.model}, ${formatBRL(vehicle.billingAmountCents)}, ${INVOICE_LABEL[vehicle.billing]}. Abrir opções de cobrança`}
+              onClick={() => setModal({ kind: 'actions', id: vehicle.id })}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setModal({ kind: 'actions', id: vehicle.id });
+                }
+              }}
+            >
+              <div className="kv-invoice-top">
+                <span className={`kv-avatar kv-avatar-${tone}`}>
+                  {(vehicle.driver || vehicle.model).slice(0, 1).toUpperCase()}
+                </span>
+                <div className="kv-invoice-who">
+                  <strong>{vehicle.driver || vehicle.model}</strong>
+                  <small>{vehicle.model}</small>
+                </div>
+                <strong className="kv-invoice-amount">
+                  {formatBRL(vehicle.billingAmountCents)}
+                </strong>
+              </div>
+              <div className="kv-invoice-bottom">
+                <span className={`kv-invoice-note kv-tone-text-${tone}`}>
+                  {vehicle.billingNote}
+                </span>
+                {open ? (
+                  <button
+                    type="button"
+                    className="kv-cta kv-cta-pix"
+                    disabled={sending}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setModal({ kind: 'pix', id: vehicle.id });
+                    }}
+                  >
+                    <Icon name="qr" size={14} /> {sending ? 'Enviando...' : 'Cobrar PIX'}
+                  </button>
                 ) : (
-                  <small className="m-loyalty-weeks">{vehicle.loyaltyWeeks}/25 semanas</small>
+                  <span className={`kv-badge kv-badge-${tone}`}>{invoiceBadge(vehicle)}</span>
                 )}
               </div>
-            ))}
-          </div>
-          <p className="m-inline-note">
-            +{DEMO_VEHICLES.length - 4} motoristas no placar completo · toque para ver.
-          </p>
-        </button>
-      </article>
+            </article>
+          );
+        })}
 
-      {/* ---------- Resumo financeiro completo ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'summary'}
-        onClose={() => setModal(null)}
-        eyebrow="Financeiro"
-        title="Resumo da semana"
-        pill={<StatusPill tone="ok">{summary.paidPercent}% recebido</StatusPill>}
-        footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
-            Fechar
-          </button>
-        }
-      >
-        <SheetBlock title="Fechamento de sábado">
-          <SheetRow label="Total faturado" value={formatBRL(summary.billedCents)} />
-          <SheetRow label="Recebido" value={formatBRL(summary.paidCents)} hint={`${summary.paidCount} faturas`} />
-          <SheetRow label="Em aberto" value={formatBRL(summary.openCents)} hint={`${summary.openCount} veículos`} />
-          <SheetRow label="Vencimento" value="sábado · 26/12/2026" hint="lembrete na quinta" />
-        </SheetBlock>
-        <SheetBlock title="Faturas em aberto">
-          {DEMO_VEHICLES.filter((vehicle) => vehicle.billing !== 'pago').map((vehicle) => (
-            <SheetRow
-              key={vehicle.id}
-              label={`${vehicle.plate} · ${vehicle.driver}`}
-              value={formatBRL(WEEKLY_AMOUNT_CENTS)}
-              hint={BILLING_LABEL[vehicle.billing]}
-            />
-          ))}
-        </SheetBlock>
-        <p className="m-inline-note">
-          Reexecução do fechamento não duplica nem altera fatura paga (idempotência por competência,
-          KZ-401/KZ-402).
-        </p>
-      </DetailSheet>
-
-      {/* ---------- Detalhe da fatura ---------- */}
-      <DetailSheet
-        open={active !== null && modal?.kind === 'invoice'}
-        onClose={() => setModal(null)}
-        eyebrow={`${active?.plate ?? ''} · ${active?.model ?? ''}`}
-        title={`Fatura · ${active?.driver ?? ''}`}
-        pill={active ? <StatusPill tone={BILLING_TONE[active.billing]}>{BILLING_LABEL[active.billing]}</StatusPill> : null}
-        footer={
-          active ? (
-            <>
-              <button
-                type="button"
-                className="m-button m-button-ghost"
-                onClick={() => setModal({ kind: 'edit', vehicle: active })}
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                className="m-button m-button-ghost"
-                onClick={() => setModal({ kind: 'waive', vehicle: active })}
-              >
-                Isentar
-              </button>
-              {active.billing !== 'pago' ? (
-                <button
-                  type="button"
-                  className="m-button m-button-forest"
-                  onClick={() => setModal({ kind: 'pay', vehicle: active })}
-                >
-                  <Icon name="check" size={15} /> Dar baixa
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className="m-button m-button-danger"
-                onClick={() => setModal({ kind: 'cancel', vehicle: active })}
-              >
-                Cancelar
-              </button>
-            </>
-          ) : null
-        }
-      >
-        {active ? (
-          <>
-            <SheetBlock title="Dados da fatura">
-              <SheetRow label="Competência" value="semana de 21–26/12/2026" />
-              <SheetRow label="Valor" value={formatBRL(WEEKLY_AMOUNT_CENTS)} hint="semanal por veículo" />
-              <SheetRow label="Situação" value={BILLING_LABEL[active.billing]} />
-              <SheetRow label="Forma de baixa" value="PIX com conferência humana" hint="ou baixa manual auditada" />
-            </SheetBlock>
-            <SheetBlock title="Motorista e veículo">
-              <SheetRow label="Motorista" value={active.driver} />
-              <SheetRow label="Km na semana" value={formatKm(active.kmWeek)} hint="franja de 1.800 km" />
-              <SheetRow
-                label="Caução"
-                value={`${active.depositPaid}/${DEPOSIT_INSTALLMENTS} parcelas`}
-              />
-              <SheetRow
-                label="Fidelidade"
-                value={`${Math.min(active.loyaltyWeeks, 25)}/25 semanas`}
-                hint={active.loyaltyWeeks >= 25 ? '26ª semana grátis liberada' : 'em andamento'}
-              />
-            </SheetBlock>
-            <p className="m-inline-note">
-              Fatura emitida não muda de valor; correção gera ajuste auditado (ADR 0002).
-            </p>
-          </>
+        {billable.length === 0 ? (
+          <KEmptyState
+            icon="receipt"
+            title="Nenhuma fatura neste filtro"
+            subtitle="Troque o filtro para ver as demais cobranças da semana."
+            action={
+              <KButton variant="outline" size="sm" onClick={() => setFilter('todas')}>
+                Ver todas
+              </KButton>
+            }
+          />
         ) : null}
-      </DetailSheet>
+      </div>
 
-      {/* ---------- Ações da fatura ---------- */}
-      <ConfirmModal
+      {/* ---------- Menu de opções de cobrança (mockup 09) ---------- */}
+      <ActionSheet
+        open={modal?.kind === 'actions' && active !== null}
+        onClose={closeModal}
+        eyebrow={`Opções de Cobrança • ${active?.driver ?? ''}`}
+        title={active ? `${active.model} - ${formatBRL(active.billingAmountCents)}` : ''}
+        header={active ? <VehicleSummary vehicle={active} /> : null}
+        actions={active ? invoiceActions(active) : []}
+      />
+
+      {/* ---------- Modal Cobrança PIX (mockup 08) ---------- */}
+      <PixChargeModal
+        open={modal?.kind === 'pix' && active !== null}
+        onClose={closeModal}
+        vehicle={active}
+      />
+
+      {/* ---------- Registrar pagamento manual ---------- */}
+      <KDetailSheet
         open={modal?.kind === 'pay' && active !== null}
-        onClose={() => setModal(null)}
+        onClose={closeModal}
+        eyebrow={active ? `${active.plate} · ${active.model}` : 'Cobrança'}
+        title="Registrar pagamento manual"
+      >
+        <form
+          className="kv-form"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitManualPayment();
+          }}
+        >
+          <div className="kv-pay-summary">
+            <span>{active?.driver || active?.model}</span>
+            <strong>{active ? formatBRL(active.billingAmountCents) : ''}</strong>
+          </div>
+          <label className="kv-field">
+            <span>Valor recebido (R$)</span>
+            <input
+              className="kv-input"
+              inputMode="decimal"
+              value={payAmount}
+              onChange={(event) => setPayAmount(event.target.value)}
+              placeholder="1.150,00"
+              aria-invalid={payErrors.amount ? true : undefined}
+            />
+            {payErrors.amount ? <small className="kv-field-error">{payErrors.amount}</small> : null}
+          </label>
+          <label className="kv-field">
+            <span>Forma de pagamento</span>
+            <select
+              className="kv-input"
+              value={payMethod}
+              onChange={(event) => setPayMethod(event.target.value as PaymentMethod)}
+            >
+              <option value="PIX">PIX</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </label>
+          <p className="kv-note">
+            <Icon name="shield" size={13} /> O pagamento manual dá baixa total na fatura com
+            registro na atividade recente.
+          </p>
+          <div className="kv-form-actions">
+            <KButton variant="ghost" onClick={closeModal}>
+              Cancelar
+            </KButton>
+            <KButton variant="primary" type="submit" icon="check">
+              Registrar pagamento
+            </KButton>
+          </div>
+        </form>
+      </KDetailSheet>
+
+      {/* ---------- Prorrogar vencimento ---------- */}
+      <KDetailSheet
+        open={modal?.kind === 'postpone' && active !== null}
+        onClose={closeModal}
+        eyebrow={active ? `${active.plate} · ${active.driver || active.model}` : 'Cobrança'}
+        title="Prorrogar vencimento"
+      >
+        <form
+          className="kv-form"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitPostpone();
+          }}
+        >
+          <p className="kv-body-text">
+            A fatura de <strong>{active ? formatBRL(active.billingAmountCents) : ''}</strong>{' '}
+            passa a vencer em novos dias e o status fica pendente até o novo prazo.
+          </p>
+          <label className="kv-field">
+            <span>Prorrogar por quantos dias?</span>
+            <input
+              className="kv-input"
+              type="number"
+              min={1}
+              max={30}
+              value={postponeDays}
+              onChange={(event) => setPostponeDays(event.target.value)}
+              aria-invalid={postponeError ? true : undefined}
+            />
+            {postponeError ? <small className="kv-field-error">{postponeError}</small> : null}
+          </label>
+          <div className="kv-form-actions">
+            <KButton variant="ghost" onClick={closeModal}>
+              Cancelar
+            </KButton>
+            <KButton variant="primary" type="submit" icon="clock">
+              Prorrogar vencimento
+            </KButton>
+          </div>
+        </form>
+      </KDetailSheet>
+
+      {/* ---------- Confirmações: baixa, isentar, cancelar ---------- */}
+      <KConfirmModal
+        open={modal?.kind === 'settle' && active !== null}
+        onClose={closeModal}
         title="Dar baixa na fatura"
         icon="check"
         confirmLabel="Confirmar baixa"
-        message={`Fatura de ${formatBRL(WEEKLY_AMOUNT_CENTS)} de ${active?.driver ?? ''} (${active?.plate ?? ''}) será paga com trilha de auditoria.`}
-        onConfirm={() => notify('Demonstração: baixa confirmada com auditoria (fictícia).')}
+        message={
+          active
+            ? `Fatura de ${formatBRL(active.billingAmountCents)} de ${active.driver || active.model} (${active.plate}) marcada como paga via PIX.`
+            : ''
+        }
+        onConfirm={() => {
+          if (!active) return;
+          dispatch({ type: 'REGISTER_PAYMENT', id: active.id, method: 'PIX' });
+          notify(`Baixa registrada para ${active.plate} (demo).`);
+        }}
       />
-      <FormModal
-        open={modal?.kind === 'edit' && active !== null}
-        onClose={() => setModal(null)}
-        eyebrow={`${active?.plate ?? ''} · ajuste`}
-        title="Editar fatura"
-        submitLabel="Salvar ajuste"
-        onSubmit={() => notify('Demonstração: ajuste registrado com auditoria (fictício).')}
-      >
-        <FormField label="Valor (R$)">
-          <input name="amount" type="number" step="0.01" defaultValue="1150.00" required />
-        </FormField>
-        <FormField label="Motivo do ajuste">
-          <select name="reason" defaultValue="correcao">
-            <option value="correcao">Correção de valor</option>
-            <option value="desconto">Desconto autorizado</option>
-            <option value="acordo">Acordo de pagamento</option>
-          </select>
-        </FormField>
-        <FormField label="Observação">
-          <textarea name="note" placeholder="Descreva o motivo do ajuste (fica na trilha de auditoria)" />
-        </FormField>
-      </FormModal>
-      <ConfirmModal
+      <KConfirmModal
         open={modal?.kind === 'waive' && active !== null}
-        onClose={() => setModal(null)}
+        onClose={closeModal}
         title="Isentar fatura"
         icon="shield"
-        confirmLabel="Isentar com registro"
-        message={`Isenção da fatura de ${active?.driver ?? ''} exige justificativa e fica registrada na auditoria (regra [V] do contrato).`}
-        onConfirm={() => notify('Demonstração: isenção registrada na auditoria (fictícia).')}
+        confirmLabel="Isentar fatura"
+        message="A fatura fica marcada como isenta pelo gestor, sem cobrança do motorista."
+        onConfirm={() => {
+          if (!active) return;
+          dispatch({ type: 'WAIVE_INVOICE', id: active.id });
+          notify(`Fatura de ${active.plate} isentada (demo).`);
+        }}
       />
-      <ConfirmModal
+      <KConfirmModal
         open={modal?.kind === 'cancel' && active !== null}
-        onClose={() => setModal(null)}
-        title={`Cancelar fatura de ${active?.plate ?? ''}?`}
-        icon="alert"
+        onClose={closeModal}
         danger
+        title="Cancelar fatura"
+        icon="x"
         confirmLabel="Cancelar fatura"
-        message="A fatura seria cancelada com ajuste auditado; o histórico original permanece para conferência."
-        onConfirm={() => notify('Demonstração: fatura cancelada com auditoria (fictícia).')}
+        message="A fatura é zerada e sai do total em aberto do fechamento semanal."
+        onConfirm={() => {
+          if (!active) return;
+          dispatch({ type: 'CANCEL_INVOICE', id: active.id });
+          notify(`Fatura de ${active.plate} cancelada (demo).`);
+        }}
       />
 
-      {/* ---------- Caução ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'deposit'}
-        onClose={() => setModal(null)}
+      {/* ---------- Resumo da semana ---------- */}
+      <KDetailSheet
+        open={modal?.kind === 'summary'}
+        onClose={closeModal}
         eyebrow="Financeiro"
-        title="Caução da frota"
-        pill={<StatusPill tone="muted">{summary.depositPaidAverage}% acumulado</StatusPill>}
+        title="Resumo da semana"
         footer={
           <>
-            <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+            <KButton variant="ghost" onClick={closeModal}>
               Fechar
-            </button>
-            <button
-              type="button"
-              className="m-button m-button-forest"
-              onClick={() => setModal({ kind: 'deposit-select' })}
+            </KButton>
+            <KButton
+              variant="outline"
+              icon="chart"
+              onClick={() => navigate('/app/operacao/lucro')}
             >
-              <Icon name="plus" size={15} /> Registrar parcela
-            </button>
+              Lucro por placa
+            </KButton>
           </>
         }
       >
-        <SheetBlock title="Regra do contrato">
-          <SheetRow label="Parcelas" value={`9 × ${formatBRL(DEPOSIT_INSTALLMENT_CENTS)}`} />
-          <SheetRow label="Total por veículo" value={formatBRL(depositTotalCents)} />
-          <SheetRow label="Vinculação" value="junto ao fechamento semanal" hint="KZ-411/KZ-412" />
-        </SheetBlock>
-        <SheetBlock title="Progresso por veículo">
-          {DEMO_VEHICLES.map((vehicle) => (
-            <div className="m-sheet-progress" key={vehicle.id}>
-              <div className="m-meter-head">
-                <span>
-                  {vehicle.plate} · {vehicle.driver}
-                </span>
-                <strong>
-                  {vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS}
-                </strong>
-              </div>
-              <ProgressBar
-                value={(vehicle.depositPaid / DEPOSIT_INSTALLMENTS) * 100}
-                tone="lime"
-                label={`Caução de ${vehicle.plate}`}
-              />
-            </div>
-          ))}
-        </SheetBlock>
-        <p className="m-inline-note">
-          Quitação e devolução passam por análise da Konze; saldo devedor é cobrado no fechamento.
-        </p>
-      </DetailSheet>
-      <SelectModal
-        open={modal?.kind === 'deposit-select'}
-        onClose={() => setModal(null)}
-        eyebrow="Caução"
-        title="Registrar parcela de qual veículo?"
-        options={DEMO_VEHICLES.filter(
-          (vehicle) => vehicle.depositPaid < DEPOSIT_INSTALLMENTS,
-        ).map(vehicleOption)}
-        onSelect={(option) => setModal({ kind: 'deposit-confirm', plate: option.label })}
-      />
-      <ConfirmModal
-        open={modal?.kind === 'deposit-confirm'}
-        onClose={() => setModal(null)}
-        title="Registrar parcela da caução"
-        icon="check"
-        confirmLabel="Registrar"
-        message={`Parcela de ${formatBRL(DEPOSIT_INSTALLMENT_CENTS)} registrada para ${modal?.kind === 'deposit-confirm' ? modal.plate : ''}.`}
-        onConfirm={() => notify('Demonstração: parcela da caução registrada (fictícia).')}
-      />
-
-      {/* ---------- Fidelidade ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'loyalty'}
-        onClose={() => setModal(null)}
-        eyebrow="Programa de fidelidade"
-        title="26ª semana grátis"
-        pill={<StatusPill tone="ok">{eligible.length} elegíveis</StatusPill>}
-        footer={
-          <>
-            <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
-              Fechar
-            </button>
-            <button
-              type="button"
-              className="m-button m-button-forest"
-              onClick={() => setModal({ kind: 'loyalty-send' })}
-            >
-              <Icon name="send" size={15} /> Enviar placar
-            </button>
-          </>
-        }
-      >
-        <SheetBlock title="Placar completo">
-          {DEMO_VEHICLES.map((vehicle) => (
-            <div className="m-sheet-progress" key={vehicle.id}>
-              <div className="m-meter-head">
-                <span>
-                  {vehicle.plate} · {vehicle.driver}
-                </span>
-                <strong>{Math.min(vehicle.loyaltyWeeks, 25)}/25</strong>
-              </div>
-              <ProgressBar
-                value={(Math.min(vehicle.loyaltyWeeks, 25) / 25) * 100}
-                tone={vehicle.loyaltyWeeks >= 25 ? 'lime' : 'amber'}
-                label={`Fidelidade de ${vehicle.plate}`}
-              />
-            </div>
-          ))}
-        </SheetBlock>
-        <p className="m-inline-note">
-          O placar é apurado toda semana (KZ-701) e enviado ao motorista pelo WhatsApp (KZ-702).
-          Sequência quebrada reinicia a contagem.
-        </p>
-      </DetailSheet>
-      <ConfirmModal
-        open={modal?.kind === 'loyalty-send'}
-        onClose={() => setModal(null)}
-        title="Enviar placar de fidelidade"
-        icon="send"
-        confirmLabel="Enviar placar"
-        message={`O placar semanal seria enviado por WhatsApp aos ${DEMO_VEHICLES.length} motoristas da frota.`}
-        onConfirm={() => notify('Demonstração: placar de fidelidade enviado (fictício).')}
-      />
+        <KSheetBlock title="Fechamento de sábado">
+          <KSheetRow label="Total faturado" value={formatBRL(summary.billedCents)} hint={`${summary.totalVehicles} veículos na frota`} />
+          <KSheetRow label="Recebido" value={formatBRL(summary.paidCents)} hint={`${summary.paidCount} faturas pagas`} />
+          <KSheetRow label="Em aberto" value={formatBRL(summary.openCents)} hint={`${summary.openCount} veículos`} />
+          <KSheetRow label="Recebimento" value={`${summary.paidPercent}%`} hint="meta: 100% até sábado 18h" />
+        </KSheetBlock>
+        <KSheetBlock title="Indicadores operacionais">
+          <KSheetRow label="Bateria média da frota" value={`${summary.batteryAverage}%`} />
+          <KSheetRow label="Fotos do painel" value={`${summary.photosReceived}/${summary.totalVehicles}`} hint={`${summary.photosPending} pendentes`} />
+          <KSheetRow label="Caução média" value={`${summary.depositPaidAverage}%`} hint="9 parcelas por veículo" />
+          <KSheetRow label="Elegíveis à 26ª semana" value={`${summary.loyaltyEligible} motoristas`} />
+          <KSheetRow label="Bloqueados" value={`${summary.blockedCount} veículos`} />
+          <KSheetRow label="Lucro líquido previsto" value={formatBRL(summary.netCents)} hint={`custos ${formatBRL(summary.costCents)}`} />
+        </KSheetBlock>
+        <div className="kv-sheet-links">
+          <button type="button" className="kv-link-row" onClick={() => { closeModal(); navigate('/app/operacao/caucao'); }}>
+            <Icon name="shield" size={16} /> Controle de Caução <Icon name="chevronRight" size={15} />
+          </button>
+          <button type="button" className="kv-link-row" onClick={() => { closeModal(); navigate('/app/operacao/fidelidade'); }}>
+            <Icon name="sparkle" size={16} /> Placar 26ª Semana Grátis <Icon name="chevronRight" size={15} />
+          </button>
+          <button type="button" className="kv-link-row" onClick={() => { closeModal(); navigate('/app/operacao/quilometragem'); }}>
+            <Icon name="car" size={16} /> Quilometragem e Excedente <Icon name="chevronRight" size={15} />
+          </button>
+        </div>
+      </KDetailSheet>
     </div>
   );
 }

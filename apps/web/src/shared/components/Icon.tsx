@@ -11,7 +11,9 @@ export type IconName =
   | 'qr'
   | 'alert'
   | 'chevronRight'
+  | 'chevronLeft'
   | 'arrowLeft'
+  | 'x'
   | 'check'
   | 'clock'
   | 'bolt'
@@ -19,7 +21,24 @@ export type IconName =
   | 'shield'
   | 'sparkle'
   | 'external'
-  | 'more';
+  | 'more'
+  | 'sun'
+  | 'moon'
+  | 'lock'
+  | 'unlock'
+  | 'wrench'
+  | 'chart'
+  | 'copy'
+  | 'fileText'
+  | 'edit'
+  | 'trash'
+  | 'user'
+  | 'sliders'
+  | 'template'
+  | 'phone'
+  | 'refresh'
+  | 'battery'
+  | 'wallet';
 
 const PATHS: Record<IconName, readonly string[]> = {
   home: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5'],
@@ -63,21 +82,45 @@ const PATHS: Record<IconName, readonly string[]> = {
   more: [
     'M5 12h.01M12 12h.01M19 12h.01',
   ],
+  x: ['M6 6l12 12', 'M18 6 6 18'],
+  chevronLeft: ['m15 6-6 6 6 6'],
+  sun: [
+    'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+    'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  ],
+  moon: ['M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z'],
+  lock: ['M6 11h12v10H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  unlock: ['M6 11h12v10H6z', 'M8.5 11V8a3.5 3.5 0 0 1 6.6-1.6'],
+  wrench: ['M14.5 6.5a4 4 0 0 0-5.4 5.4L3 18l3 3 6.1-6.1a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4 2.4-2.4Z'],
+  chart: ['M4 20V10M10 20V4M16 20v-7M22 20H2'],
+  copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+  fileText: ['M6 3h8l4 4v14H6z', 'M14 3v4h4M9 12h6M9 16h6'],
+  edit: ['M4 20h4l11-11-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
+  trash: ['M4 7h16', 'M9 7V4h6v3M6 7l1 14h10l1-14', 'M10 11v6M14 11v6'],
+  user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M4 21a8 8 0 0 1 16 0'],
+  sliders: ['M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0', 'M14 4v4M8 10v4M16 16v4'],
+  template: ['M4 4h16v16H4z', 'M4 9h16M9 9v11'],
+  phone: ['M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z'],
+  refresh: ['M20 11A8 8 0 0 0 6.3 6.3L4 8.5', 'M4 4v4.5h4.5', 'M4 13a8 8 0 0 0 13.7 4.7L20 15.5', 'M20 20v-4.5h-4.5'],
+  battery: ['M3 8h15v8H3z', 'M21 11v2', 'M6 11v2M9 11v2M12 11v2'],
+  wallet: ['M3 7h18v13H3z', 'M3 7V5h14v2', 'M16 12h5v4h-5a2 2 0 0 1 0-4Z'],
 };
 
 interface IconProps {
   readonly name: IconName;
   readonly size?: number;
   readonly className?: string;
+  readonly style?: React.CSSProperties;
 }
 
 /** Ícones de linha (24×24) usados no app mobile e no painel. */
-export function Icon({ name, size = 20, className }: IconProps) {
+export function Icon({ name, size = 20, className, style }: IconProps) {
   return (
     <svg
       className={className}
       width={size}
       height={size}
+      style={style}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

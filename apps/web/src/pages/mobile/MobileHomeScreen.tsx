@@ -1,33 +1,45 @@
+/**
+ * Konze Mobile — Tela Inicial (Dashboard)
+ * Layout fiel ao design de referência: métricas, ações rápidas, saúde da operação, atividade recente.
+ */
+
 import { useState, type ReactNode } from 'react';
 
 import { useToast } from '../../app/MobileAppShell';
 import {
-  DEMO_VEHICLES,
   DEPOSIT_INSTALLMENT_CENTS,
   DEPOSIT_INSTALLMENTS,
   WEEKLY_AMOUNT_CENTS,
+  summarizeFleet,
   type DemoActivity,
   type DemoVehicle,
-  RECENT_ACTIVITY,
-  summarizeFleet,
 } from '../../demo/data';
+import { useDemoStore } from '../../demo/store';
 import { BILLING_LABEL, formatBRL, formatKm } from '../../demo/format';
 import { Icon, type IconName } from '../../shared/components/Icon';
 import {
-  ConfirmModal,
-  DetailSheet,
-  SelectModal,
-  SheetBlock,
-  SheetRow,
-  type SelectOption,
-} from './m-modals';
-import { ProgressBar, SectionTitle, StatusPill } from './screen-parts';
+  KButton,
+  KCard,
+  KConfirmModal,
+  KDetailSheet,
+  KProgress,
+  KSelectModal,
+  KSheetBlock,
+  KSheetRow,
+  KToast,
+  type KSelectOption,
+} from '../../shared/components/mobile-components';
+import { SectionTitle, StatusPill } from './screen-parts';
 
-const QUICK_ACTIONS: readonly { label: string; icon: IconName }[] = [
-  { label: 'Cobrar', icon: 'send' },
-  { label: 'Foto painel', icon: 'camera' },
-  { label: 'PIX', icon: 'qr' },
-  { label: 'Sinistro', icon: 'alert' },
+const QUICK_ACTIONS: readonly {
+  readonly label: string;
+  readonly icon: IconName;
+  readonly tone: 'wine' | 'green' | 'amber' | 'rose';
+}[] = [
+  { label: 'Cobrar', icon: 'send', tone: 'wine' },
+  { label: 'Foto painel', icon: 'camera', tone: 'green' },
+  { label: 'PIX', icon: 'qr', tone: 'amber' },
+  { label: 'Sinistro', icon: 'alert', tone: 'rose' },
 ];
 
 function greeting(): string {
@@ -80,15 +92,39 @@ function VehicleRow({
 /** Tela inicial do app: resumo clicável do fechamento, ações rápidas e atividades. */
 export function MobileHomeScreen() {
   const notify = useToast();
-  const summary = summarizeFleet();
-  const photoPercent = Math.round((summary.photosReceived / DEMO_VEHICLES.length) * 100);
+  const { state, dispatch } = useDemoStore();
+  const vehicles = state.vehicles;
+  const activities = state.activities;
+  const summary = summarizeFleet(vehicles);
+  const photoPercent = Math.round((summary.photosReceived / Math.max(1, vehicles.length)) * 100);
   const [modal, setModal] = useState<HomeModal>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const openVehicles = DEMO_VEHICLES.filter((vehicle) => vehicle.billing !== 'pago');
-  const photoPending = DEMO_VEHICLES.filter((vehicle) => !vehicle.panelPhoto);
-  const eligible = DEMO_VEHICLES.filter((vehicle) => vehicle.loyaltyWeeks >= 25);
+  const openVehicles = vehicles.filter((vehicle) => vehicle.billing !== 'pago');
+  const photoPending = vehicles.filter((vehicle) => !vehicle.panelPhoto);
+  const eligible = vehicles.filter((vehicle) => vehicle.loyaltyWeeks >= 25);
+  const pixVehicle = vehicles.find((vehicle) => vehicle.plate === 'BYD-0K92') ?? null;
 
-  const toOption = (vehicle: DemoVehicle): SelectOption => ({
+  const sendToDriver = (driver: string, text: string, tone: 'ok' | 'info' | 'warn' = 'info') => {
+    const vehicle = vehicles.find((item) => item.driver === driver);
+    const thread = state.threads.find(
+      (item) => item.driver === driver || (vehicle ? item.plate === vehicle.plate : false),
+    );
+    if (thread) {
+      dispatch({
+        type: 'ADD_THREAD_MESSAGE',
+        threadId: thread.id,
+        from: 'assistant',
+        text,
+        patch: { state: 'Mensagem enviada', tone, unread: false },
+      });
+    } else {
+      dispatch({ type: 'ADD_ACTIVITY', text, tone });
+    }
+    notify('Mensagem registrada no WhatsApp (demo).');
+  };
+
+  const toOption = (vehicle: DemoVehicle): KSelectOption => ({
     id: vehicle.id,
     label: `${vehicle.plate} · ${vehicle.driver}`,
     description: `${vehicle.model} — ${BILLING_LABEL[vehicle.billing]}`,
@@ -117,7 +153,7 @@ export function MobileHomeScreen() {
           className="m-icon-button"
           aria-label="Notificações"
           onClick={() => {
-            const activity = RECENT_ACTIVITY[0];
+            const activity = activities[0];
             if (activity) setModal({ kind: 'activity', activity });
           }}
         >
@@ -126,6 +162,7 @@ export function MobileHomeScreen() {
         </button>
       </header>
 
+      {/* ---------- Hero: fechamento de sábado ---------- */}
       <section className="m-hero" aria-label="Resumo do fechamento semanal">
         <div className="m-hero-top">
           <span className="m-hero-label">Fechamento de sábado</span>
@@ -135,23 +172,19 @@ export function MobileHomeScreen() {
           <small>Em aberto</small>
           <strong>{formatBRL(summary.openCents)}</strong>
           <span>
-            {summary.openCount} de {DEMO_VEHICLES.length} veículos · recebido{' '}
+            {summary.openCount} de {vehicles.length} veículos · recebido{' '}
             {formatBRL(summary.paidCents)}
           </span>
         </div>
-        <ProgressBar
-          value={summary.paidPercent}
-          tone="lime"
-          label="Percentual recebido da semana"
-        />
+        <KProgress value={summary.paidPercent} tone="wine" label="Percentual recebido da semana" />
         <div className="m-hero-actions">
-          <button
-            type="button"
-            className="m-hero-button"
+          <KButton
+            variant="outline"
+            icon="send"
             onClick={() => setModal({ kind: 'remind-select' })}
           >
-            <Icon name="send" size={16} /> Enviar lembretes
-          </button>
+            Enviar lembretes
+          </KButton>
           <button
             type="button"
             className="m-hero-link"
@@ -162,12 +195,12 @@ export function MobileHomeScreen() {
         </div>
       </section>
 
+      {/* ---------- Ações rápidas ---------- */}
       <div className="m-quick-grid">
         {QUICK_ACTIONS.map((action) => (
-          <button
+          <KCard
             key={action.label}
-            type="button"
-            className="m-quick"
+            interactive
             onClick={() => {
               if (action.label === 'Cobrar') setModal({ kind: 'charge-select' });
               else if (action.label === 'Foto painel') setModal({ kind: 'photo-select' });
@@ -175,76 +208,89 @@ export function MobileHomeScreen() {
               else setModal({ kind: 'incident' });
             }}
           >
-            <span className="m-quick-icon">
+            <span className={`m-quick-icon ${action.tone}`}>
               <Icon name={action.icon} size={19} />
             </span>
-            <span>{action.label}</span>
-          </button>
+            <span style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--ink)' }}>{action.label}</span>
+          </KCard>
         ))}
       </div>
 
+      {/* ---------- Visão rápida (KPIs) ---------- */}
       <SectionTitle aside="semana atual">Visão rápida</SectionTitle>
       <div className="m-kpi-grid">
-        <button type="button" className="m-kpi" onClick={() => setModal({ kind: 'kpi', kpi: 'ativos' })}>
-          <span className="m-kpi-icon">
+        <KCard interactive onClick={() => setModal({ kind: 'kpi', kpi: 'ativos' })}>
+          <span className="m-kpi-icon m-kpi-icon-lime">
             <Icon name="car" size={17} />
           </span>
-          <strong>{DEMO_VEHICLES.length}</strong>
+          <strong>{vehicles.length}</strong>
           <small>veículos ativos</small>
-        </button>
-        <button type="button" className="m-kpi" onClick={() => setModal({ kind: 'kpi', kpi: 'faturas' })}>
+        </KCard>
+        <KCard interactive onClick={() => setModal({ kind: 'kpi', kpi: 'faturas' })}>
           <span className="m-kpi-icon m-kpi-icon-ok">
             <Icon name="check" size={17} />
           </span>
           <strong>{summary.paidCount}</strong>
           <small>faturas em dia</small>
-        </button>
-        <button type="button" className="m-kpi" onClick={() => setModal({ kind: 'kpi', kpi: 'fotos' })}>
+        </KCard>
+        <KCard interactive onClick={() => setModal({ kind: 'kpi', kpi: 'fotos' })}>
           <span className="m-kpi-icon m-kpi-icon-info">
             <Icon name="camera" size={17} />
           </span>
-          <strong>
-            {summary.photosReceived}/{DEMO_VEHICLES.length}
-          </strong>
+          <strong>{summary.photosReceived}/{vehicles.length}</strong>
           <small>fotos do painel</small>
-        </button>
-        <button type="button" className="m-kpi" onClick={() => setModal({ kind: 'kpi', kpi: 'fidelidade' })}>
+        </KCard>
+        <KCard interactive onClick={() => setModal({ kind: 'kpi', kpi: 'fidelidade' })}>
           <span className="m-kpi-icon m-kpi-icon-warn">
             <Icon name="sparkle" size={17} />
           </span>
           <strong>{summary.loyaltyEligible}</strong>
           <small>na 26ª semana grátis</small>
-        </button>
+        </KCard>
       </div>
 
+      {/* ---------- Saúde da operação ---------- */}
       <SectionTitle>Saúde da operação</SectionTitle>
       <article className="m-card">
-        <button type="button" className="m-meter" onClick={() => setModal({ kind: 'health', health: 'fechamento' })}>
+        <button
+          type="button"
+          className="m-meter"
+          onClick={() => setModal({ kind: 'health', health: 'fechamento' })}
+        >
           <div className="m-meter-head">
             <span>Fechamento semanal</span>
             <strong>{summary.paidPercent}%</strong>
           </div>
-          <ProgressBar value={summary.paidPercent} label="Fechamento semanal" />
+          <KProgress value={summary.paidPercent} tone="wine" label="Fechamento semanal" />
         </button>
-        <button type="button" className="m-meter" onClick={() => setModal({ kind: 'health', health: 'fotos' })}>
+        <button
+          type="button"
+          className="m-meter"
+          onClick={() => setModal({ kind: 'health', health: 'fotos' })}
+        >
           <div className="m-meter-head">
             <span>Fotos do painel recebidas</span>
             <strong>{photoPercent}%</strong>
           </div>
-          <ProgressBar value={photoPercent} tone="amber" label="Fotos do painel recebidas" />
+          <KProgress value={photoPercent} tone="amber" label="Fotos do painel recebidas" />
         </button>
-        <button type="button" className="m-meter" onClick={() => setModal({ kind: 'health', health: 'caucao' })}>
+        <button
+          type="button"
+          className="m-meter"
+          onClick={() => setModal({ kind: 'health', health: 'caucao' })}
+        >
           <div className="m-meter-head">
             <span>Caução acumulada da frota</span>
             <strong>{summary.depositPaidAverage}%</strong>
           </div>
-          <ProgressBar value={summary.depositPaidAverage} tone="lime" label="Caução acumulada" />
+          <KProgress value={summary.depositPaidAverage} tone="green" label="Caução acumulada" />
         </button>
       </article>
 
+      {/* ---------- Atividade recente ---------- */}
       <SectionTitle aside="tempo real">Atividade recente</SectionTitle>
       <article className="m-card m-activity">
-        {RECENT_ACTIVITY.map((item) => (
+        {activities.map((item) => (
           <button
             type="button"
             className="m-activity-row"
@@ -262,53 +308,55 @@ export function MobileHomeScreen() {
         Prévia com dados fictícios · nenhuma cobrança ou mensagem real é enviada.
       </p>
 
+      {/* Toast */}
+      {toast && <KToast message={toast} />}
+
       {/* ---------- Folha: fechamento semanal completo ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'closing'}
         onClose={() => setModal(null)}
         eyebrow="Operação"
         title="Fechamento de sábado"
-        pill={<StatusPill tone="ok">26/12 · semanal</StatusPill>}
         footer={
           <>
-            <button
-              type="button"
-              className="m-button m-button-ghost"
-              onClick={() => setModal(null)}
-            >
+            <KButton variant="ghost" onClick={() => setModal(null)}>
               Fechar
-            </button>
-            <button
-              type="button"
-              className="m-button m-button-forest"
-              onClick={() => setModal({ kind: 'remind-select' })}
-            >
-              <Icon name="send" size={15} /> Enviar lembretes
-            </button>
+            </KButton>
+            <KButton variant="primary" icon="send" onClick={() => setModal({ kind: 'remind-select' })}>
+              Enviar lembretes
+            </KButton>
           </>
         }
       >
-        <SheetBlock title="Resumo financeiro">
-          <SheetRow label="Total da semana" value={formatBRL(summary.billedCents)} />
-          <SheetRow label="Recebido" value={formatBRL(summary.paidCents)} hint={`${summary.paidCount} faturas em dia`} />
-          <SheetRow label="Em aberto" value={formatBRL(summary.openCents)} hint={`${summary.openCount} veículos pendentes`} />
-          <SheetRow label="Fatura semanal" value={formatBRL(WEEKLY_AMOUNT_CENTS)} hint="por veículo ativo" />
-        </SheetBlock>
-        <SheetBlock title={`Faturas por veículo (${DEMO_VEHICLES.length})`}>
-          {vehicleList(DEMO_VEHICLES, (vehicle) => (
+        <KSheetBlock title="Resumo financeiro">
+          <KSheetRow label="Total da semana" value={formatBRL(summary.billedCents)} />
+          <KSheetRow
+            label="Recebido"
+            value={formatBRL(summary.paidCents)}
+            hint={`${summary.paidCount} faturas em dia`}
+          />
+          <KSheetRow
+            label="Em aberto"
+            value={formatBRL(summary.openCents)}
+            hint={`${summary.openCount} veículos pendentes`}
+          />
+          <KSheetRow label="Fatura semanal" value={formatBRL(WEEKLY_AMOUNT_CENTS)} hint="por veículo ativo" />
+        </KSheetBlock>
+        <KSheetBlock title={`Faturas por veículo (${vehicles.length})`}>
+          {vehicleList(vehicles, (vehicle) => (
             <StatusPill tone={vehicle.billing === 'pago' ? 'ok' : vehicle.billing === 'atrasado' ? 'warn' : 'info'}>
               {BILLING_LABEL[vehicle.billing]}
             </StatusPill>
           ))}
-        </SheetBlock>
+        </KSheetBlock>
         <p className="m-inline-note">
           Lembrete na quinta, cobrança no sábado e baixa por comprovante PIX com revisão humana
           (KZ-401 a KZ-404).
         </p>
-      </DetailSheet>
+      </KDetailSheet>
 
       {/* ---------- Seleção + confirmação: lembretes ---------- */}
-      <SelectModal
+      <KSelectModal
         open={modal?.kind === 'remind-select'}
         onClose={() => setModal(null)}
         eyebrow="Fechamento semanal"
@@ -318,7 +366,7 @@ export function MobileHomeScreen() {
           setModal({ kind: 'remind-confirm', driver: option.label.split(' · ')[1] ?? option.label })
         }
       />
-      <ConfirmModal
+      <KConfirmModal
         open={modal?.kind === 'remind-confirm'}
         onClose={() => setModal(null)}
         title="Confirmar lembrete"
@@ -329,11 +377,20 @@ export function MobileHomeScreen() {
             ? `O assistente enviará o lembrete de fechamento para ${modal.driver} pelo WhatsApp.`
             : null
         }
-        onConfirm={() => notify('Demonstração: lembrete de fechamento enviado (nada real é enviado).')}
+        onConfirm={() => {
+          if (modal?.kind === 'remind-confirm') {
+            sendToDriver(
+              modal.driver,
+              `Olá ${modal.driver}, seu fechamento semanal está pendente. Regularize pelo PIX para manter o veículo liberado.`,
+              'warn',
+            );
+            setToast('Lembrete enviado (demo)');
+          }
+        }}
       />
 
       {/* ---------- Cobrar (ação rápida) ---------- */}
-      <SelectModal
+      <KSelectModal
         open={modal?.kind === 'charge-select'}
         onClose={() => setModal(null)}
         eyebrow="Cobrança"
@@ -343,7 +400,7 @@ export function MobileHomeScreen() {
           setModal({ kind: 'charge-confirm', driver: option.label.split(' · ')[1] ?? option.label })
         }
       />
-      <ConfirmModal
+      <KConfirmModal
         open={modal?.kind === 'charge-confirm'}
         onClose={() => setModal(null)}
         title="Confirmar cobrança"
@@ -354,11 +411,20 @@ export function MobileHomeScreen() {
             ? `Cobrança de ${formatBRL(WEEKLY_AMOUNT_CENTS)} enviada para ${modal.driver}. A baixa ocorre após conferência do comprovante.`
             : null
         }
-        onConfirm={() => notify('Demonstração: cobrança registrada para conferência (fictícia).')}
+        onConfirm={() => {
+          if (modal?.kind === 'charge-confirm') {
+            sendToDriver(
+              modal.driver,
+              `Olá ${modal.driver}, segue a cobrança do fechamento semanal no valor de ${formatBRL(WEEKLY_AMOUNT_CENTS)}. Pague pelo PIX e envie o comprovante por aqui.`,
+              'warn',
+            );
+            setToast('Cobrança registrada (demo)');
+          }
+        }}
       />
 
       {/* ---------- Foto do painel ---------- */}
-      <SelectModal
+      <KSelectModal
         open={modal?.kind === 'photo-select'}
         onClose={() => setModal(null)}
         eyebrow="Quilometragem"
@@ -368,7 +434,7 @@ export function MobileHomeScreen() {
           setModal({ kind: 'photo-confirm', driver: option.label.split(' · ')[1] ?? option.label })
         }
       />
-      <ConfirmModal
+      <KConfirmModal
         open={modal?.kind === 'photo-confirm'}
         onClose={() => setModal(null)}
         title="Solicitar foto"
@@ -379,89 +445,94 @@ export function MobileHomeScreen() {
             ? `${modal.driver} receberá o pedido de foto do painel com o carro ligado (km total e bateria).`
             : null
         }
-        onConfirm={() => notify('Demonstração: pedido de foto enviado (fictício).')}
+        onConfirm={() => {
+          if (modal?.kind === 'photo-confirm') {
+            sendToDriver(
+              modal.driver,
+              `Olá ${modal.driver}, envie por favor a foto do painel com o carro ligado, mostrando quilometragem e bateria.`,
+              'info',
+            );
+            setToast('Pedido de foto enviado (demo)');
+          }
+        }}
       />
 
       {/* ---------- PIX em revisão ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'pix'}
         onClose={() => setModal(null)}
         eyebrow="Financeiro"
         title="Comprovantes PIX"
-        pill={<StatusPill tone="warn">1 em conferência</StatusPill>}
         footer={
           <>
-            <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+            <KButton variant="ghost" onClick={() => setModal(null)}>
               Fechar
-            </button>
-            <button
-              type="button"
-              className="m-button m-button-forest"
-              onClick={() => setModal({ kind: 'pix-confirm', plate: 'KZA0A04' })}
-            >
-              <Icon name="check" size={15} /> Dar baixa (demo)
-            </button>
+            </KButton>
+            <KButton variant="primary" icon="check" onClick={() => setModal({ kind: 'pix-confirm', plate: pixVehicle?.plate ?? '' })}>
+              Dar baixa (demo)
+            </KButton>
           </>
         }
       >
-        <SheetBlock title="Aguardando conferência humana">
-          <SheetRow
-            label="KZA0A04 · Diego Rocha"
-            value={formatBRL(WEEKLY_AMOUNT_CENTS)}
+        <KSheetBlock title="Aguardando conferência humana">
+          <KSheetRow
+            label={pixVehicle ? `${pixVehicle.plate} · ${pixVehicle.driver}` : 'Comprovante PIX'}
+            value={formatBRL(pixVehicle?.billingAmountCents ?? WEEKLY_AMOUNT_CENTS)}
             hint="OCR leu valor, data e E2E · confiança 1,0"
           />
-          <SheetRow label="Recebido em" value="22/12/2026 09:32" />
-          <SheetRow label="Identificador E2E" value="E1234567890123456789012345678901" />
-        </SheetBlock>
+          <KSheetRow label="Recebido em" value="22/12/2026 09:32" />
+          <KSheetRow label="Identificador E2E" value="E1234567890123456789012345678901" />
+        </KSheetBlock>
         <p className="m-inline-note">
           A OCR do comprovante sugere o vínculo da fatura, mas a baixa só acontece após a
           confirmação da equipe Konze (KZ-601/KZ-602).
         </p>
-      </DetailSheet>
-      <ConfirmModal
+      </KDetailSheet>
+      <KConfirmModal
         open={modal?.kind === 'pix-confirm'}
         onClose={() => setModal(null)}
         title="Confirmar baixa do PIX"
         icon="qr"
         confirmLabel="Dar baixa"
-        message={`Fatura de ${formatBRL(WEEKLY_AMOUNT_CENTS)} do KZA0A04 será marcada como paga com trilha de auditoria.`}
-        onConfirm={() => notify('Demonstração: baixa de PIX confirmada com auditoria (fictícia).')}
+        message={`Fatura de ${formatBRL(pixVehicle?.billingAmountCents ?? WEEKLY_AMOUNT_CENTS)} do ${pixVehicle?.plate ?? 'veículo'} será marcada como paga com trilha de auditoria.`}
+        onConfirm={() => {
+          if (pixVehicle) {
+            dispatch({ type: 'REGISTER_PAYMENT', id: pixVehicle.id, method: 'PIX' });
+            notify(`Baixa de PIX de ${pixVehicle.plate} confirmada (demo).`);
+            setToast('Baixa de PIX confirmada (demo)');
+          }
+        }}
       />
 
       {/* ---------- Sinistro ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'incident'}
         onClose={() => setModal(null)}
         eyebrow="Urgência 24h"
         title="Fluxo de sinistro"
-        pill={<StatusPill tone="warn">Universo</StatusPill>}
         footer={
           <>
-            <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+            <KButton variant="ghost" onClick={() => setModal(null)}>
               Fechar
-            </button>
-            <button
-              type="button"
-              className="m-button m-button-danger"
-              onClick={() => setModal({ kind: 'incident-confirm' })}
-            >
-              <Icon name="alert" size={15} /> Acionar fluxo (demo)
-            </button>
+            </KButton>
+            <KButton variant="danger" icon="alert" onClick={() => setModal({ kind: 'incident-confirm' })}>
+              Acionar fluxo (demo)
+            </KButton>
           </>
         }
       >
-        <SheetBlock title="Passos imediatos">
-          <SheetRow label="1 · Seguradora" value="Universo · 0800 222 8000" />
-          <SheetRow label="2 · Matrícula" value="1641362" />
-          <SheetRow label="3 · Motorista envia" value="GPS + fotos do local" />
-          <SheetRow label="4 · Gestor" value="alerta imediato no painel" />
-        </SheetBlock>
+        <KSheetBlock title="Passos imediatos">
+          <KSheetRow label="1 · Seguradora" value="Universo · 0800 222 8000" />
+          <KSheetRow label="2 · Matrícula" value="1641362" />
+          <KSheetRow label="3 · Motorista envia" value="GPS + fotos do local" />
+          <KSheetRow label="4 · Gestor" value="alerta imediato no painel" />
+        </KSheetBlock>
         <p className="m-inline-note">
           O assistente responde em segundos com o roteiro completo e mantém o gestor informado
           (KZ-821/KZ-822).
         </p>
-      </DetailSheet>
-      <ConfirmModal
+      </KDetailSheet>
+      <KConfirmModal
         open={modal?.kind === 'incident-confirm'}
         onClose={() => setModal(null)}
         title="Acionar fluxo de sinistro"
@@ -469,13 +540,19 @@ export function MobileHomeScreen() {
         danger
         confirmLabel="Acionar agora"
         message="O assistente envia o roteiro da Universo ao motorista, pede GPS e fotos e alerta o gestor."
-        onConfirm={() =>
-          notify('Demonstração: fluxo de sinistro acionado — 0800 222 8000 · matrícula 1641362.')
-        }
+        onConfirm={() => {
+          dispatch({
+            type: 'ADD_ACTIVITY',
+            text: 'Proteção Universo acionada — 0800 222 8000 · matrícula 1641362 · gestor notificado',
+            tone: 'warn',
+          });
+          notify('Fluxo de sinistro acionado — 0800 222 8000 · matrícula 1641362.');
+          setToast('Sinistro acionado (demo)');
+        }}
       />
 
       {/* ---------- KPIs ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'kpi'}
         onClose={() => setModal(null)}
         eyebrow="Visão rápida"
@@ -485,24 +562,24 @@ export function MobileHomeScreen() {
             : ''
         }
         footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+          <KButton variant="ghost" onClick={() => setModal(null)}>
             Fechar
-          </button>
+          </KButton>
         }
       >
         {modal?.kind === 'kpi' && modal.kpi === 'ativos'
-          ? vehicleList(DEMO_VEHICLES, (vehicle) => (
+          ? vehicleList(vehicles, (vehicle) => (
               <StatusPill tone="muted">{formatKm(vehicle.odometerKm)}</StatusPill>
             ))
           : null}
         {modal?.kind === 'kpi' && modal.kpi === 'faturas'
           ? vehicleList(
-              DEMO_VEHICLES.filter((vehicle) => vehicle.billing === 'pago'),
+              vehicles.filter((vehicle) => vehicle.billing === 'pago'),
               () => <StatusPill tone="ok">pago</StatusPill>,
             )
           : null}
         {modal?.kind === 'kpi' && modal.kpi === 'fotos'
-          ? vehicleList(DEMO_VEHICLES, (vehicle) => (
+          ? vehicleList(vehicles, (vehicle) => (
               <StatusPill tone={vehicle.panelPhoto ? 'ok' : 'warn'}>
                 {vehicle.panelPhoto ? 'recebida' : 'pendente'}
               </StatusPill>
@@ -517,10 +594,10 @@ export function MobileHomeScreen() {
             WhatsApp.
           </p>
         ) : null}
-      </DetailSheet>
+      </KDetailSheet>
 
       {/* ---------- Saúde da operação ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'health'}
         onClose={() => setModal(null)}
         eyebrow="Saúde da operação"
@@ -534,37 +611,35 @@ export function MobileHomeScreen() {
             : ''
         }
         footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+          <KButton variant="ghost" onClick={() => setModal(null)}>
             Fechar
-          </button>
+          </KButton>
         }
       >
         {modal?.kind === 'health' && modal.health === 'fechamento'
-          ? vehicleList(DEMO_VEHICLES, (vehicle) => (
+          ? vehicleList(vehicles, (vehicle) => (
               <StatusPill tone={vehicle.billing === 'pago' ? 'ok' : 'warn'}>
                 {BILLING_LABEL[vehicle.billing]}
               </StatusPill>
             ))
           : null}
         {modal?.kind === 'health' && modal.health === 'fotos'
-          ? vehicleList(DEMO_VEHICLES, (vehicle) => (
+          ? vehicleList(vehicles, (vehicle) => (
               <StatusPill tone={vehicle.panelPhoto ? 'ok' : 'warn'}>
                 {vehicle.panelPhoto ? 'recebida' : 'pendente'}
               </StatusPill>
             ))
           : null}
         {modal?.kind === 'health' && modal.health === 'caucao'
-          ? vehicleList(DEMO_VEHICLES, (vehicle) => (
+          ? vehicleList(vehicles, (vehicle) => (
               <span className="m-meter">
                 <span className="m-meter-head">
-                  <small>
-                    {vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS} parcelas
-                  </small>
+                  <small>{vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS} parcelas</small>
                   <strong>{formatBRL(vehicle.depositPaid * DEPOSIT_INSTALLMENT_CENTS)}</strong>
                 </span>
-                <ProgressBar
+                <KProgress
                   value={(vehicle.depositPaid / DEPOSIT_INSTALLMENTS) * 100}
-                  tone="lime"
+                  tone="green"
                   label={`Caução de ${vehicle.plate}`}
                 />
               </span>
@@ -574,34 +649,35 @@ export function MobileHomeScreen() {
           Indicadores da frota fictícia da demonstração; em produção são calculados sobre os dados
           reais dos contratos.
         </p>
-      </DetailSheet>
+      </KDetailSheet>
 
       {/* ---------- Atividade ---------- */}
-      <DetailSheet
+      <KDetailSheet
         open={modal?.kind === 'activity'}
         onClose={() => setModal(null)}
         eyebrow="Atividade recente"
         title={modal?.kind === 'activity' ? modal.activity.text : ''}
         footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+          <KButton variant="ghost" onClick={() => setModal(null)}>
             Fechar
-          </button>
+          </KButton>
         }
       >
-        <SheetBlock title="Contexto">
-          <SheetRow label="Quando" value={modal?.kind === 'activity' ? modal.activity.time : ''} />
-          <SheetRow
+        <KSheetBlock title="Contexto">
+          <KSheetRow label="Quando" value={modal?.kind === 'activity' ? modal.activity.time : ''} />
+          <KSheetRow
             label="Canal"
             value="WhatsApp · assistente Konze"
             hint="automações com revisão humana"
           />
-          <SheetRow label="Situação" value="evento registrado na trilha" />
-        </SheetBlock>
+          <KSheetRow label="Situação" value="evento registrado na trilha" />
+        </KSheetBlock>
         <p className="m-inline-note">
           Toque nas notificações do sino para abrir a atividade mais recente. Em produção, cada
           evento aparece com o contrato e o motorista vinculados.
         </p>
-      </DetailSheet>
+      </KDetailSheet>
     </div>
   );
 }
+

@@ -4,10 +4,14 @@ import { Navigate, Route, Routes } from 'react-router';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ModulePlaceholderPage } from '../pages/ModulePlaceholderPage';
 import { MobileBillingScreen } from '../pages/mobile/MobileBillingScreen';
+import { MobileBillingDetailScreen } from '../pages/mobile/MobileBillingDetailScreen';
 import { MobileFleetScreen } from '../pages/mobile/MobileFleetScreen';
 import { MobileHomeScreen } from '../pages/mobile/MobileHomeScreen';
 import { MobileModuleDetailScreen } from '../pages/mobile/MobileModuleDetailScreen';
 import { MobileMoreScreen } from '../pages/mobile/MobileMoreScreen';
+import { MobileOperationsScreen } from '../pages/mobile/MobileOperationsScreen';
+import { MobileTemplatesScreen } from '../pages/mobile/MobileTemplatesScreen';
+import { MobileVehicleDetailScreen } from '../pages/mobile/MobileVehicleDetailScreen';
 import { MobileWhatsAppScreen } from '../pages/mobile/MobileWhatsAppScreen';
 import { AppShell } from './AppShell';
 import { MobileAppShell } from './MobileAppShell';
@@ -34,10 +38,14 @@ export function App() {
       <Route path="app" element={<MobileAppShell />}>
         <Route index element={<MobileHomeScreen />} />
         <Route path="frota" element={<MobileFleetScreen />} />
+        <Route path="frota/:plate" element={<MobileVehicleDetailScreen />} />
         <Route path="cobrancas" element={<MobileBillingScreen />} />
+        <Route path="cobrancas/:id" element={<MobileBillingDetailScreen />} />
         <Route path="whatsapp" element={<MobileWhatsAppScreen />} />
         <Route path="mais" element={<MobileMoreScreen />} />
         <Route path="mais/modulos/:path" element={<MobileModuleDetailScreen />} />
+        <Route path="modelos" element={<MobileTemplatesScreen />} />
+        <Route path="operacao/:section" element={<MobileOperationsScreen />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
 

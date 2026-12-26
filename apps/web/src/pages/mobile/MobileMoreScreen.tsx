@@ -1,207 +1,516 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+/**
+ * Konze Mobile — Tela Mais e Configurações (mockups 10, 12 e 13)
+ * Perfil da locadora, regras de locação (caução, 26ª semana grátis e fechamento),
+ * automação WhatsApp, atalhos operacionais, aparência (tema claro/escuro),
+ * gerenciamento de motoristas e restauração dos dados demo.
+ */
 
-import { NAV_GROUPS } from '../../app/navigation';
-import { DEMO_MODE, REPO_URL, formatBuildTime } from '../../shared/build';
-import { Icon } from '../../shared/components/Icon';
-import { DetailSheet, SheetBlock, SheetRow } from './m-modals';
-import { ScreenHeader, SectionTitle, StatusPill } from './screen-parts';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
-type MoreModal =
-  | { kind: 'profile' }
-  | { kind: 'demo' }
-  | { kind: 'build' }
-  | null;
+import { useToast } from '../../app/MobileAppShell';
+import { useTheme } from '../../app/theme';
+import { REPO_URL, formatBuildTime } from '../../shared/build';
+import { DEPOSIT_INSTALLMENTS, depositInstallmentCents } from '../../demo/data';
+import { formatBRL, parseBRLToCents } from '../../demo/format';
+import {
+  ruleDraftFromSettings,
+  validateRuleDraft,
+  type FieldErrors,
+  type RuleDraft,
+} from '../../demo/operations';
+import { useDemoStore } from '../../demo/store';
+import { Icon, type IconName } from '../../shared/components/Icon';
+import {
+  KButton,
+  KConfirmModal,
+  KDetailSheet,
+  KSheetBlock,
+  KSheetRow,
+  type KSelectOption,
+} from '../../shared/components/mobile-components';
 
-/** Aba "Mais": perfil da locadora, catálogo de módulos e detalhes da prévia. */
+type MoreModal = 'rules' | 'drivers' | 'about' | 'reset' | null;
+
+const OPERATION_LINKS: readonly {
+  readonly to: string;
+  readonly icon: IconName;
+  readonly title: string;
+  readonly subtitle: string;
+}[] = [
+  {
+    to: '/app/operacao/quilometragem',
+    icon: 'car',
+    title: 'Quilometragem e Excedente',
+    subtitle: 'Franquia de 1.800 km • R$ 0,88/km',
+  },
+  {
+    to: '/app/operacao/sinistros',
+    icon: 'shield',
+    title: 'Central de Sinistros',
+    subtitle: 'Proteção Universo • 0800 222 8000',
+  },
+  {
+    to: '/app/operacao/carregador',
+    icon: 'battery',
+    title: 'Carregador Portátil 220V',
+    subtitle: 'Controle de acessórios • reposição R$ 1.500,00',
+  },
+  {
+    to: '/app/operacao/caucao',
+    icon: 'wallet',
+    title: 'Controle de Caução',
+    subtitle: '9 parcelas • PIX ou Cartão',
+  },
+];
+
 export function MobileMoreScreen() {
+  const navigate = useNavigate();
+  const notify = useToast();
+  const { theme, toggleTheme } = useTheme();
+  const { state, dispatch, reset } = useDemoStore();
   const [modal, setModal] = useState<MoreModal>(null);
+  const [draft, setDraft] = useState<RuleDraft>(() => ruleDraftFromSettings(state.settings));
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const settings = state.settings;
+  const eligible = useMemo(
+    () =>
+      state.vehicles.filter(
+        (vehicle) => vehicle.driver && vehicle.loyaltyWeeks >= settings.freeWeekAfterWeeks,
+      ),
+    [state.vehicles, settings.freeWeekAfterWeeks],
+  );
+
+  const driverOptions: readonly KSelectOption[] = state.vehicles
+    .filter((vehicle) => vehicle.driver)
+    .map((vehicle) => ({
+      id: vehicle.id,
+      label: `${vehicle.driver} · ${vehicle.plate}`,
+      description: `${vehicle.model} — ${vehicle.loyaltyWeeks} semanas em dia • caução ${vehicle.depositPaid}/${DEPOSIT_INSTALLMENTS}`,
+      right: (
+        <span className="kv-plate">{vehicle.depositPaid}/{DEPOSIT_INSTALLMENTS}</span>
+      ),
+    }));
+
+  const openRules = () => {
+    setDraft(ruleDraftFromSettings(settings));
+    setErrors({});
+    setModal('rules');
+  };
+
+  const saveRules = () => {
+    const nextErrors = validateRuleDraft(draft);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    const cents = parseBRLToCents(draft.depositValue);
+    dispatch({
+      type: 'UPDATE_SETTINGS',
+      settings: {
+        ...settings,
+        depositValueCents: cents,
+        depositMethods: draft.depositMethods.trim(),
+        freeWeekAfterWeeks: Number(draft.freeWeekAfterWeeks),
+        loyaltyEnabled: draft.loyaltyEnabled,
+      },
+    });
+    notify('Regras operacionais salvas (demo).');
+    setModal(null);
+  };
 
   return (
-    <div className="m-screen">
-      <ScreenHeader eyebrow="Gestão" title="Mais" />
-
-      <button
-        type="button"
-        className="m-profile m-profile-card"
-        aria-label="Ver detalhes da locadora"
-        onClick={() => setModal({ kind: 'profile' })}
-      >
-        <span className="m-profile-mark">K</span>
+    <div className="m-screen kv-screen">
+      <header className="kv-head">
         <div>
-          <strong>Konze Locação e Comércio</strong>
-          <small>Plano Gestão Web · prévia do produto</small>
-          <div className="m-tags m-tags-spaced">
-            <StatusPill tone="ok">Opção 3</StatusPill>
-            <StatusPill tone="muted">até 50 veículos</StatusPill>
-          </div>
+          <span className="kv-eyebrow">Gestão</span>
+          <h1 className="kv-title">Mais e Configurações</h1>
         </div>
-      </button>
+        <button
+          type="button"
+          className="kv-icon-btn"
+          aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+          onClick={toggleTheme}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+        </button>
+      </header>
 
-      <SectionTitle aside="15 módulos">Mapa de funcionalidades</SectionTitle>
-      <div className="m-module-groups">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            <p className="m-group-label">{group.label}</p>
-            <div className="m-list m-list-tight">
-              {group.items.map((item) => (
-                <Link
-                  key={item.path}
-                  to={`/app/mais/modulos/${item.path}`}
-                  className="m-card m-module-link"
-                >
-                  <span className="m-module-link-text">
-                    <strong>{item.label}</strong>
-                    <small>{item.summary}</small>
-                  </span>
-                  <span className="m-module-link-side">
-                    <small>{item.phase.replace('Fase ', 'F')}</small>
-                    <Icon name="chevronRight" size={16} />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
+      {/* ---------- Perfil da locadora ---------- */}
+      <section className="kv-profile-card">
+        <span className="kv-profile-mark">K</span>
+        <div className="kv-profile-text">
+          <strong>Konze Locação</strong>
+          <small>Gestão de frota elétrica e locação semanal</small>
+        </div>
+        <span className="kv-badge kv-badge-ok">
+          <i className="kv-dot" aria-hidden="true" /> Sistema Ativo
+        </span>
+      </section>
+
+      {/* ---------- Regras de locação ---------- */}
+      <p className="kv-group-label">Regras de Locação</p>
+      <div className="kv-group-card">
+        <button type="button" className="kv-row-link" onClick={openRules}>
+          <span className="kv-row-icon">
+            <Icon name="shield" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Regras de Caução</strong>
+            <small>
+              {formatBRL(settings.depositValueCents)} padrão • {settings.depositMethods}
+            </small>
+          </span>
+          <Icon name="chevronRight" size={16} />
+        </button>
+        <button type="button" className="kv-row-link" onClick={openRules}>
+          <span className="kv-row-icon kv-row-icon-green">
+            <Icon name="sparkle" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>26ª Semana Grátis</strong>
+            <small>
+              {settings.loyaltyEnabled
+                ? `Fidelidade automática após ${settings.freeWeekAfterWeeks} semanas em dia`
+                : 'Fidelidade automática desativada'}
+            </small>
+          </span>
+          <Icon name="chevronRight" size={16} />
+        </button>
+        <button
+          type="button"
+          className="kv-row-link"
+          onClick={() => navigate('/app/cobrancas')}
+        >
+          <span className="kv-row-icon kv-row-icon-amber">
+            <Icon name="clock" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Fechamento Semanal</strong>
+            <small>
+              Todo {settings.closingDay} às {settings.closingTime}
+            </small>
+          </span>
+          <Icon name="chevronRight" size={16} />
+        </button>
+      </div>
+
+      {/* ---------- Automação WhatsApp ---------- */}
+      <p className="kv-group-label">Automação WhatsApp</p>
+      <div className="kv-group-card">
+        <button type="button" className="kv-row-link" onClick={() => navigate('/app/modelos')}>
+          <span className="kv-row-icon kv-row-icon-green">
+            <Icon name="template" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Modelos de Mensagem</strong>
+            <small>
+              {state.templates.length} templates ativos • Cobrança, Vistoria e Fidelidade
+            </small>
+          </span>
+          <Icon name="chevronRight" size={16} />
+        </button>
+        <div className="kv-row-link kv-row-static">
+          <span className="kv-row-icon kv-row-icon-blue">
+            <Icon name="bell" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Lembretes Automáticos</strong>
+            <small>Quinta-feira: lembrete • Sábado: cobrança e fechamento</small>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.weeklyReminder}
+            aria-label="Lembretes automáticos"
+            className={`kv-switch${settings.weeklyReminder ? ' is-on' : ''}`}
+            onClick={() => {
+              dispatch({
+                type: 'UPDATE_SETTINGS',
+                settings: { ...settings, weeklyReminder: !settings.weeklyReminder },
+              });
+              notify(
+                !settings.weeklyReminder
+                  ? 'Lembretes automáticos ativados (demo).'
+                  : 'Lembretes automáticos pausados (demo).',
+              );
+            }}
+          >
+            <span />
+          </button>
+        </div>
+      </div>
+
+      {/* ---------- Operação e proteção (mockups 12/13) ---------- */}
+      <p className="kv-group-label">Operação e Proteção</p>
+      <div className="kv-group-card">
+        {OPERATION_LINKS.map((link) => (
+          <button
+            key={link.to}
+            type="button"
+            className="kv-row-link"
+            onClick={() => navigate(link.to)}
+          >
+            <span className="kv-row-icon">
+              <Icon name={link.icon} size={18} />
+            </span>
+            <span className="kv-row-text">
+              <strong>{link.title}</strong>
+              <small>{link.subtitle}</small>
+            </span>
+            <Icon name="chevronRight" size={16} />
+          </button>
         ))}
       </div>
 
-      <SectionTitle>Sobre esta prévia</SectionTitle>
-      <article className="m-card m-about">
+      {/* ---------- Conta, aparência e suporte ---------- */}
+      <p className="kv-group-label">Conta, Aparência e Suporte</p>
+      <div className="kv-group-card">
         <button
           type="button"
-          className="m-about-row"
-          onClick={() => setModal({ kind: 'demo' })}
+          className="kv-row-link"
+          onClick={() => setModal('drivers')}
         >
-          <span>
-            <strong>Modo demonstração</strong>
+          <span className="kv-row-icon">
+            <Icon name="user" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Gerenciar Motoristas</strong>
             <small>
-              {DEMO_MODE ? 'Publicado automaticamente no GitHub Pages' : 'Execução local'}
+              {state.vehicles.filter((vehicle) => vehicle.driver).length} motoristas ativos •{' '}
+              {state.vehicles.length} veículos
             </small>
           </span>
-          <StatusPill tone="info">fictício</StatusPill>
+          <Icon name="chevronRight" size={16} />
         </button>
-        <button type="button" className="m-about-row" onClick={() => setModal({ kind: 'build' })}>
-          <span>
-            <strong>Última publicação</strong>
-            <small>{formatBuildTime()}</small>
+        <div className="kv-row-link kv-row-static">
+          <span className="kv-row-icon">
+            <Icon name={theme === 'dark' ? 'moon' : 'sun'} size={18} />
           </span>
-          <Icon name="chevronRight" size={17} />
+          <span className="kv-row-text">
+            <strong>Aparência do app</strong>
+            <small>
+              Tema {theme === 'dark' ? 'escuro (azul-noturno)' : 'claro (branco-gelo)'} ativo
+            </small>
+          </span>
+          <div className="kv-theme-switch" role="group" aria-label="Escolher tema">
+            <button
+              type="button"
+              className={theme === 'dark' ? 'is-active' : ''}
+              aria-pressed={theme === 'dark'}
+              onClick={() => theme !== 'dark' && toggleTheme()}
+            >
+              Escuro
+            </button>
+            <button
+              type="button"
+              className={theme === 'light' ? 'is-active' : ''}
+              aria-pressed={theme === 'light'}
+              onClick={() => theme !== 'light' && toggleTheme()}
+            >
+              Claro
+            </button>
+          </div>
+        </div>
+        <button type="button" className="kv-row-link" onClick={() => setModal('about')}>
+          <span className="kv-row-icon">
+            <Icon name="sparkle" size={18} />
+          </span>
+          <span className="kv-row-text">
+            <strong>Sobre a demonstração</strong>
+            <small>Versão pública, build {formatBuildTime()}</small>
+          </span>
+          <Icon name="chevronRight" size={16} />
         </button>
-        <a className="m-about-row" href={REPO_URL} target="_blank" rel="noreferrer">
-          <span>
-            <strong>Repositório do projeto</strong>
-            <small>código, backlog e documentação</small>
+        <button
+          type="button"
+          className="kv-row-link kv-row-danger"
+          onClick={() => setModal('reset')}
+        >
+          <span className="kv-row-icon">
+            <Icon name="refresh" size={18} />
           </span>
-          <Icon name="external" size={17} />
-        </a>
-        <Link className="m-about-row" to="/">
-          <span>
-            <strong>Abrir painel web</strong>
-            <small>roadmap, módulos e arquitetura</small>
+          <span className="kv-row-text">
+            <strong>Restaurar dados da demonstração</strong>
+            <small>Desfaz alterações salvas neste navegador</small>
           </span>
-          <Icon name="chevronRight" size={17} />
-        </Link>
-      </article>
+          <Icon name="chevronRight" size={16} />
+        </button>
+      </div>
 
-      <p className="m-disclaimer">
-        Konze · Assistente Inteligente · versão mobile 0.1. Valores e regras seguem a proposta
-        comercial e estão sujeitos à validação do contrato.
+      <p className="kv-footnote">
+        Konze Locação • dados fictícios para interação e testes. Nenhuma cobrança, mensagem ou
+        pagamento real é realizado.
       </p>
 
-      {/* ---------- Perfil da locadora ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'profile'}
+      {/* ---------- Configurar Regras Operacionais (mockup 10) ---------- */}
+      <KDetailSheet
+        open={modal === 'rules'}
         onClose={() => setModal(null)}
-        eyebrow="Gestão"
-        title="Konze Locação e Comércio"
-        pill={<StatusPill tone="ok">Opção 3 · Gestão Web</StatusPill>}
-        footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
-            Fechar
-          </button>
-        }
+        eyebrow="Caução & 26ª Semana"
+        title="Configurar Regras Operacionais"
       >
-        <SheetBlock title="Plano contratado">
-          <SheetRow label="Opção" value="3 · Gestão Web" hint="proposta comercial de 22/12/2026" />
-          <SheetRow label="Capacidade" value="até 50 veículos" />
-          <SheetRow label="Canal" value="WhatsApp Cloud API oficial" hint="WPPConnect apenas em homologação" />
-          <SheetRow label="IA e OCR" value="incluso (Opção 1)" hint="FAQ rastreável e OCR assistido" />
-        </SheetBlock>
-        <SheetBlock title="Regras do contrato">
-          <SheetRow label="Fechamento" value="sábado · R$ 1.150,00/semana" />
-          <SheetRow label="Caução" value="9 × R$ 150,00" />
-          <SheetRow label="Franquia km" value="1.800 km/semana" hint="excedente R$ 0,88/km" />
-          <SheetRow label="Fidelidade" value="26ª semana grátis" hint="25 semanas consecutivas em dia" />
-          <SheetRow label="Sinistros" value="Universo · 0800 222 8000" hint="matrícula 1641362" />
-        </SheetBlock>
-        <p className="m-inline-note">
-          Toque em “Modo demonstração” para entender o que é fictício nesta prévia.
-        </p>
-      </DetailSheet>
+        <form
+          className="kv-form"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            saveRules();
+          }}
+        >
+          <p className="kv-body-text">Ajuste caução e fidelidade da frota.</p>
+          <label className="kv-field">
+            <span>Valor da caução (R$)</span>
+            <input
+              className="kv-input"
+              inputMode="decimal"
+              value={draft.depositValue}
+              onChange={(event) => setDraft({ ...draft, depositValue: event.target.value })}
+              aria-invalid={errors.depositValue ? true : undefined}
+              placeholder="1.500,00"
+            />
+            {errors.depositValue ? (
+              <small className="kv-field-error">{errors.depositValue}</small>
+            ) : null}
+          </label>
+          <label className="kv-field">
+            <span>Formas aceitas</span>
+            <input
+              className="kv-input"
+              value={draft.depositMethods}
+              onChange={(event) => setDraft({ ...draft, depositMethods: event.target.value })}
+              aria-invalid={errors.depositMethods ? true : undefined}
+              placeholder="PIX ou Cartão de crédito"
+            />
+            {errors.depositMethods ? (
+              <small className="kv-field-error">{errors.depositMethods}</small>
+            ) : null}
+            <small className="kv-field-hint">
+              Ex.: PIX ou Cartão de crédito. Adesão + {DEPOSIT_INSTALLMENTS} parcelas de{' '}
+              {formatBRL(
+                depositInstallmentCents(parseBRLToCents(draft.depositValue) || 0) || 0,
+              )}
+              .
+            </small>
+          </label>
+          <label className="kv-field">
+            <span>Meta da 26ª semana grátis (semanas pagas em dia)</span>
+            <input
+              className="kv-input"
+              type="number"
+              min={1}
+              max={52}
+              value={draft.freeWeekAfterWeeks}
+              onChange={(event) =>
+                setDraft({ ...draft, freeWeekAfterWeeks: event.target.value })
+              }
+              aria-invalid={errors.freeWeekAfterWeeks ? true : undefined}
+            />
+            {errors.freeWeekAfterWeeks ? (
+              <small className="kv-field-error">{errors.freeWeekAfterWeeks}</small>
+            ) : null}
+          </label>
+          <label className="kv-toggle-row">
+            <input
+              type="checkbox"
+              checked={draft.loyaltyEnabled}
+              onChange={(event) =>
+                setDraft({ ...draft, loyaltyEnabled: event.target.checked })
+              }
+            />
+            <span>
+              <strong>Regra de fidelidade ativa para todos os veículos</strong>
+              <small>Elegibilidade recalculada automaticamente todo sábado</small>
+            </span>
+          </label>
+          <div className="kv-callout kv-callout-green">
+            <Icon name="sparkle" size={16} />
+            <span>
+              <strong>
+                {eligible.length} {eligible.length === 1 ? 'motorista elegível' : 'motoristas elegíveis'} este mês
+              </strong>
+              <small>Regra atualizada automaticamente a cada fechamento semanal</small>
+            </span>
+          </div>
+          <div className="kv-form-actions">
+            <KButton variant="ghost" onClick={() => setModal(null)}>
+              Cancelar
+            </KButton>
+            <KButton variant="primary" type="submit" icon="check">
+              Salvar Alterações
+            </KButton>
+          </div>
+        </form>
+      </KDetailSheet>
 
-      {/* ---------- Modo demonstração ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'demo'}
+      {/* ---------- Gerenciar motoristas ---------- */}
+      <KDetailSheet
+        open={modal === 'drivers'}
         onClose={() => setModal(null)}
-        eyebrow="Sobre esta prévia"
-        title="Modo demonstração"
-        pill={<StatusPill tone="info">dados fictícios</StatusPill>}
+        eyebrow="Conta & Suporte"
+        title="Gerenciar Motoristas"
         footer={
-          <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
+          <KButton variant="ghost" onClick={() => setModal(null)}>
             Fechar
-          </button>
+          </KButton>
         }
       >
-        <SheetBlock title="O que você pode fazer aqui">
-          <SheetRow label="Interagir" value="todos os cartões abrem detalhes" hint="toque em qualquer card" />
-          <SheetRow label="Testar ações" value="criar, editar, isentar, excluir" hint="modals de demonstração" />
-          <SheetRow label="Navegar" value="5 abas do app mobile" hint="PWA instalável no celular" />
-        </SheetBlock>
-        <SheetBlock title="O que NÃO acontece nesta demo">
-          <SheetRow label="Cobranças" value="nenhuma cobrança real é feita" />
-          <SheetRow label="Mensagens" value="nenhum WhatsApp real é enviado" />
-          <SheetRow label="Dados" value="motoristas e veículos são fictícios" hint="nada é persistido" />
-        </SheetBlock>
-        <p className="m-inline-note">
-          A versão de produção conecta a API real, o banco Postgres e o WhatsApp oficial —
-          cada ação passa por autenticação e auditoria (Fase 1 em diante).
+        <KSheetBlock title="Motoristas e vínculos">
+          {driverOptions.map((option) => (
+            <KSheetRow
+              key={option.id}
+              label={option.label}
+              value={option.description?.split(' — ')[0] ?? ''}
+              hint={option.description?.split(' — ')[1]}
+            />
+          ))}
+        </KSheetBlock>
+        <p className="kv-note">
+          <Icon name="user" size={13} /> Em produção, o cadastro completo de motoristas, contratos
+          e permissões fica neste módulo (KZ-211 a KZ-213).
         </p>
-      </DetailSheet>
+      </KDetailSheet>
 
-      {/* ---------- Build e publicação ---------- */}
-      <DetailSheet
-        open={modal?.kind === 'build'}
+      {/* ---------- Sobre a demo ---------- */}
+      <KDetailSheet
+        open={modal === 'about'}
         onClose={() => setModal(null)}
-        eyebrow="Entrega contínua"
-        title="Última publicação"
-        pill={<StatusPill tone="muted">{formatBuildTime()}</StatusPill>}
+        eyebrow="Konze Mobile"
+        title="Sobre a demonstração"
         footer={
-          <>
-            <button type="button" className="m-button m-button-ghost" onClick={() => setModal(null)}>
-              Fechar
-            </button>
-            <a className="m-button m-button-forest" href={REPO_URL} target="_blank" rel="noreferrer">
-              <Icon name="external" size={15} /> Ver repositório
-            </a>
-          </>
+          <KButton variant="ghost" onClick={() => setModal(null)}>
+            Fechar
+          </KButton>
         }
       >
-        <SheetBlock title="Como esta prévia é publicada">
-          <SheetRow label="Build" value={formatBuildTime()} hint="VITE_DEMO_MODE · dados fictícios" />
-          <SheetRow
-            label="Deploy"
-            value="GitHub Actions → Pages"
-            hint="a cada push na main, automaticamente"
-          />
-          <SheetRow label="CI" value="Node 24 + Postgres 17 + Python 3.13" hint="lint, tipos, testes e build" />
-          <SheetRow label="Serviço Python" value="FastAPI · OCR + FAQ" hint="20 testes · mypy --strict" />
-        </SheetBlock>
-        <p className="m-inline-note">
-          {DEMO_MODE
-            ? 'Você está na demonstração pública publicada no GitHub Pages.'
-            : 'Você está na execução local com a API e o banco ligados.'}
-        </p>
-      </DetailSheet>
+        <KSheetBlock title="Build público">
+          <KSheetRow label="Modo" value="Demonstração funcional" hint="nenhum dado real é gravado em servidor" />
+          <KSheetRow label="Build" value={formatBuildTime()} hint="publicado via GitHub Pages" />
+          <KSheetRow label="Tema atual" value={theme === 'dark' ? 'Escuro' : 'Claro'} hint="preferência salva neste navegador" />
+        </KSheetBlock>
+        <KSheetBlock title="O que está nesta prévia">
+          <KSheetRow label="Frota" value="10 veículos" hint="busca, filtros, ações e vistoria IA" />
+          <KSheetRow label="Cobranças" value="PIX, baixa, prorrogação" hint="fechamento semanal de sábado" />
+          <KSheetRow label="Operação" value="Caução, 26ª semana, KM, sinistros e carregador" hint="mockups 08 a 13" />
+        </KSheetBlock>
+        <a className="kv-link-out" href={REPO_URL} target="_blank" rel="noreferrer">
+          Abrir repositório no GitHub <Icon name="external" size={14} />
+        </a>
+      </KDetailSheet>
+
+      {/* ---------- Restaurar demo ---------- */}
+      <KConfirmModal
+        open={modal === 'reset'}
+        onClose={() => setModal(null)}
+        danger
+        icon="refresh"
+        title="Restaurar dados da demonstração?"
+        confirmLabel="Restaurar dados"
+        message="Todas as alterações feitas nesta sessão (pagamentos, vistorias, regras e templates) voltam ao estado inicial."
+        onConfirm={() => {
+          reset();
+          notify('Dados da demonstração restaurados.');
+        }}
+      />
     </div>
   );
 }

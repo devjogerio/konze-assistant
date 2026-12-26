@@ -1,0 +1,1527 @@
+/* ==========================================================================
+   KONZE MOBILE — DESIGN SYSTEM DE COMPONENTES
+   Baseado nos Design Tokens Oficiais (light/dark)
+   ========================================================================== */
+
+/* ---------- KCard ---------- */
+.k-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.k-card-elevated {
+  box-shadow: var(--shadow-md);
+}
+
+.k-card-interactive {
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.k-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-wine);
+  box-shadow: var(--shadow-lg);
+}
+
+.k-card-interactive:active {
+  transform: scale(0.98);
+}
+
+/* ---------- KButton ---------- */
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.k-btn-primary {
+  background: var(--brand-wine);
+  color: #fff;
+}
+
+.k-btn-primary:hover {
+  background: var(--brand-wine-hover);
+}
+
+.k-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.k-btn-secondary {
+  background: transparent;
+  color: var(--brand-wine);
+  border: 1px solid var(--brand-wine);
+}
+
+.k-btn-secondary:hover {
+  background: rgba(122, 28, 36, 0.1);
+}
+
+.k-btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.k-btn-ghost:hover {
+  background: rgba(122, 28, 36, 0.05);
+  color: var(--brand-wine);
+}
+
+.k-btn-danger {
+  background: var(--brand-wine);
+  color: #fff;
+}
+
+.k-btn-danger:hover {
+  background: #9b2226;
+}
+
+.k-btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.k-btn-outline:hover {
+  border-color: var(--brand-wine);
+  color: var(--brand-wine);
+}
+
+.k-btn-sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.65rem;
+}
+
+.k-btn-lg {
+  padding: var(--space-4) var(--space-5);
+  font-size: 0.85rem;
+}
+
+.k-btn-full {
+  width: 100%;
+}
+
+.k-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- KInput ---------- */
+.k-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.k-field-label {
+  color: var(--ink-soft);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.k-input {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.k-input:focus {
+  outline: 2px solid var(--brand-wine);
+  outline-offset: 1px;
+  border-color: var(--brand-wine);
+}
+
+.k-select {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.k-select:focus {
+  outline: 2px solid var(--brand-wine);
+  outline-offset: 1px;
+  border-color: var(--brand-wine);
+}
+
+.k-textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  min-height: 80px;
+  resize: vertical;
+}
+
+.k-textarea:focus {
+  outline: 2px solid var(--brand-wine);
+  outline-offset: 1px;
+  border-color: var(--brand-wine);
+}
+
+/* ---------- KBadge ---------- */
+.k-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.k-badge-ok {
+  background: var(--ev-green-soft);
+  color: var(--ev-green);
+}
+
+.k-badge-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.k-badge-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.k-badge-muted {
+  background: rgba(122, 28, 36, 0.07);
+  color: var(--ink-soft);
+}
+
+.k-badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ---------- Aviso fixo de demo (topo do app) ---------- */
+.m-demo-banner,
+.k-demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: linear-gradient(90deg, var(--brand-wine), var(--brand-wine-hover));
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 14px rgba(122, 28, 36, 0.28);
+}
+
+.m-demo-banner p,
+.k-demo-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.m-demo-banner strong,
+.k-demo-banner strong {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.m-demo-banner button,
+.k-demo-banner button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+
+.m-demo-banner svg,
+.k-demo-banner svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- KProgress ---------- */
+.k-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(122, 28, 36, 0.1);
+}
+
+.k-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.k-progress-fill.wine {
+  background: var(--brand-wine);
+}
+
+.k-progress-fill.green {
+  background: var(--ev-green);
+}
+
+.k-progress-fill.amber {
+  background: var(--amber);
+}
+
+.k-progress-fill.rose {
+  background: var(--rose);
+}
+
+/* ---------- Ícones de ações rápidas ---------- */
+.m-quick-icon.wine {
+  background: var(--brand-wine);
+  color: var(--brand-wine);
+}
+
+.m-quick-icon.green {
+  background: var(--ev-green);
+  color: var(--ev-green);
+}
+
+.m-quick-icon.amber {
+  background: var(--amber);
+  color: var(--amber);
+}
+
+.m-quick-icon.rose {
+  background: var(--brand-wine-hover);
+  color: var(--brand-wine-hover);
+}
+
+/* ---------- KModal Layer ---------- */
+.k-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(19, 41, 61, 0.4);
+  backdrop-filter: blur(4px);
+  animation: k-fade-in 0.2s ease both;
+}
+
+.k-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(19, 41, 61, 0.35);
+}
+
+.k-modal-container {
+  position: relative;
+  z-index: 55;
+  width: 100%;
+  max-width: 480px;
+  margin: 20px;
+  animation: k-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.k-modal-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: 0 -20px 40px rgba(122, 28, 36, 0.25);
+  overflow: hidden;
+  max-height: 85vh;
+}
+
+.k-modal-center {
+  margin: auto 20px;
+  max-width: 400px;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 48px rgba(19, 41, 61, 0.3);
+  animation: k-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.k-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.k-modal-header-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.k-modal-eyebrow {
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.k-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.k-modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.k-modal-close:hover {
+  background: rgba(122, 28, 36, 0.05);
+  color: var(--brand-wine);
+}
+
+.k-modal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+  padding: var(--space-5);
+  overscroll-behavior: contain;
+}
+
+.k-modal-footer {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: 1px solid var(--line);
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.k-modal-footer .k-btn {
+  flex: 1;
+}
+
+/* ---------- KSheetRow ---------- */
+.k-sheet-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.k-sheet-block-title {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.k-sheet-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.74rem;
+}
+
+.k-sheet-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.k-sheet-row > span {
+  color: var(--ink-soft);
+}
+
+.k-sheet-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.k-sheet-row strong {
+  font-size: 0.76rem;
+  color: var(--ink);
+}
+
+.k-sheet-row small {
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+}
+
+/* ---------- KList ---------- */
+.k-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.k-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.k-list-item:hover {
+  border-color: var(--brand-wine);
+  background: rgba(122, 28, 36, 0.03);
+}
+
+.k-list-item:active {
+  background: rgba(122, 28, 36, 0.06);
+}
+
+.k-list-item-selected {
+  border-color: var(--brand-wine);
+  background: rgba(122, 28, 36, 0.08);
+}
+
+/* ---------- KHeader ---------- */
+.k-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
+.k-header-eyebrow {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.k-header-title {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* ---------- KSection ---------- */
+.k-section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.k-section-title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.k-section-subtitle {
+  color: var(--ink-soft);
+  font-size: 0.64rem;
+}
+
+/* ---------- KAvatar ---------- */
+.k-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-wine);
+  color: var(--ev-green);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* ---------- Splash screen ---------- */
+.m-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  transition: opacity 0.5s ease;
+}
+
+.m-splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.m-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  animation: k-rise 0.4s ease both;
+}
+
+.m-splash-logo {
+  width: 120px;
+  height: 120px;
+  filter: drop-shadow(0 8px 16px rgba(122, 28, 36, 0.35));
+}
+
+.m-splash-word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brand-wine);
+  text-transform: uppercase;
+}
+
+.m-splash-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.m-splash-bar {
+  width: 64px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(122, 28, 36, 0.18);
+  overflow: hidden;
+}
+
+.m-splash-bar::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-wine), var(--brand-wine-hover));
+  animation: k-splash-bar 1.4s ease-in-out infinite;
+}
+
+@keyframes k-splash-bar {
+  0% { transform: translateX(-100%); }
+  40%, 100% { transform: translateX(300%); }
+}
+
+/* ---------- KToast ---------- */
+.k-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--brand-wine-hover);
+  color: #fff;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  box-shadow: var(--shadow-xl);
+  animation: k-rise 0.25s ease both;
+  white-space: nowrap;
+}
+
+/* ---------- KDemoBanner ---------- */
+.k-demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: linear-gradient(90deg, var(--brand-wine), var(--brand-wine-hover));
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 14px rgba(122, 28, 36, 0.28);
+}
+
+.k-demo-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.k-demo-banner strong {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.k-demo-banner button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ---------- KScreen ---------- */
+.k-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  animation: k-rise 0.32s ease both;
+}
+
+/* ---------- Donut / hero financeiro ---------- */
+.m-billing-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #7A1C24, #450b09);
+  color: #fff;
+}
+
+.m-billing-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.m-donut {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.m-donut span {
+  text-align: center;
+  line-height: 1.1;
+}
+
+.m-donut strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.m-donut small {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.66rem;
+}
+
+.m-billing-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m-legend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.m-legend-item small {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.m-legend-item strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Cartão de fatura ---------- */
+.m-invoice {
+  gap: 0;
+}
+
+.m-invoice-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-invoice-side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-invoice-action {
+  margin-top: 6px;
+}
+
+/* ---------- Botão/card de fidelidade ---------- */
+.m-card-button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.m-card-text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.m-loyalty-weeks {
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+/* ---------- Progresso na folha ---------- */
+.m-sheet-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---------- Primitivas de tela (m-*) ---------- */
+.m-hero-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.m-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0.95;
+}
+
+.m-hero-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.m-chip-count {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.m-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.m-field-label {
+  color: var(--ink-soft);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.m-input, .k-input {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.m-input:focus, .k-input:focus {
+  outline: 2px solid var(--brand-wine);
+  outline-offset: 1px;
+  border-color: var(--brand-wine);
+}
+
+.m-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.m-vehicle-card {
+  gap: var(--space-3);
+}
+
+.m-loyalty-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.m-loyalty-row:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Canal WhatsApp ---------- */
+.m-channel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+.m-channel-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.m-channel-top:hover {
+  border-color: var(--brand-wine);
+}
+
+.m-channel-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: rgba(122, 28, 36, 0.1);
+  color: var(--brand-wine);
+}
+
+.m-channel-top strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.m-channel-top small {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+.m-channel-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.m-channel-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.m-channel-stat strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.m-channel-stat small {
+  font-size: 0.62rem;
+  color: var(--ink-soft);
+}
+
+.m-channel-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Chips de automação ---------- */
+.m-flow {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.m-flow:hover {
+  border-color: var(--brand-wine);
+  background: rgba(122, 28, 36, 0.05);
+}
+
+/* ---------- Conversa aberta ---------- */
+.m-chat-screen {
+  gap: 0;
+  padding-bottom: var(--space-5);
+}
+
+.m-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
+.m-chat-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.m-chat-title strong {
+  font-size: 0.92rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-chat-title small {
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  overscroll-behavior: contain;
+}
+
+.m-chat-day {
+  margin: 0 var(--space-4) 8px;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.m-bubble-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+  animation: k-rise 0.2s ease both;
+}
+
+.m-bubble-row.me {
+  justify-content: flex-end;
+}
+
+.m-bubble-row.them {
+  justify-content: flex-start;
+}
+
+.m-bubble {
+  max-width: 78%;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.m-bubble-row.me .m-bubble {
+  background: var(--brand-wine);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+
+.m-bubble-row.them .m-bubble {
+  background: rgba(122, 28, 36, 0.08);
+  border-bottom-left-radius: 6px;
+}
+
+.m-bubble p {
+  margin: 0 0 4px;
+}
+
+.m-bubble small {
+  display: block;
+  font-size: 0.6rem;
+  opacity: 0.8;
+}
+
+.m-chat-input {
+  display: flex;
+  gap: 8px;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.m-chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.m-send-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--brand-wine);
+  color: #fff;
+  cursor: pointer;
+}
+
+.m-send-button:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Ações da conversa ---------- */
+.m-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--space-4);
+}
+
+.m-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.m-action-row:hover {
+  border-color: var(--brand-wine);
+  background: rgba(122, 28, 36, 0.05);
+}
+
+.m-action-row svg {
+  flex: none;
+  color: var(--brand-wine);
+}
+
+.m-action-row strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.m-action-row small {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+/* ---------- Perfil da locadora ---------- */
+.m-profile-card {
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.m-profile-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-wine);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* ---------- Mapa de módulos ---------- */
+.m-module-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.m-group-label {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.m-module-link-card {
+  gap: var(--space-3);
+}
+
+.m-module-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-module-link-text strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-module-link-text small {
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-module-link-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.m-module-link-side small {
+  font-size: 0.62rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* ---------- Sobre a prévia ---------- */
+.m-about {
+  gap: 0;
+}
+
+.m-about-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.m-about-row:hover {
+  border-color: var(--brand-wine);
+  background: rgba(122, 28, 36, 0.05);
+}
+
+.m-about-row strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.m-about-row small {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+/* ---------- Cartão de conversa (caixa de entrada) ---------- */
+.m-thread-card {
+  gap: var(--space-3);
+}
+
+.m-thread-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: rgba(122, 28, 36, 0.1);
+  color: var(--brand-wine);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  position: relative;
+}
+
+.m-thread-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-thread-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.m-thread-top strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-thread-top small {
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.m-thread-preview {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-plate {
+  flex: none;
+  padding: 3px 6px;
+  border: 1.5px solid #4a2b24;
+  border-radius: 6px;
+  background: #fff;
+  color: #241009;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.m-loyalty-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.m-loyalty-name small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.k-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.k-empty-state strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.k-empty-state p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.72rem;
+}
+
+/* ---------- Animações ---------- */
+@keyframes k-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes k-slide-up {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes k-pop-in {
+  from { transform: scale(0.94) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes k-rise {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Mobile adjustments ---------- */
+@media (max-width: 560px) {
+  .k-modal-container {
+    margin: 0;
+    height: 100vh;
+    max-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .k-modal-sheet {
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    max-height: 90vh;
+  }
+
+  .k-modal-center {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    height: 100vh;
+    max-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .k-modal-center > section {
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    height: 90vh;
+  }
+}

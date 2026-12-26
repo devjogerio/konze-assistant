@@ -45,3 +45,7 @@ __pycache__/
 htmlcov/
 .coverage
 services/ai/build/
+
+# Artefatos locais de análise / mockups de referência
+._*
+konze-locadora-etapas-01-a-14-v2/
