@@ -217,9 +217,6 @@ export function MobileHomeScreen() {
               <span className={`m-quick-icon ${action.tone}`}>
                 <Icon name={action.icon} size={19} />
               </span>
-              <span style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--ink)' }}>
-                {action.label}
-              </span>
             </KCard>
           );
         })}
