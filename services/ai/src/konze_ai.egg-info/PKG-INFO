@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: konze-ai
+Version: 0.1.0
+Summary: Serviço Python de OCR assistido e atendimento (FAQ) do Assistente Inteligente Konze.
+Requires-Python: >=3.11
+Requires-Dist: fastapi==0.168.4
+Requires-Dist: pydantic==2.14.4
+Requires-Dist: uvicorn==0.58.0
+Provides-Extra: dev
+Requires-Dist: httpx==0.29.0; extra == "dev"
+Requires-Dist: mypy==2.5.0; extra == "dev"
+Requires-Dist: pytest==9.2.0; extra == "dev"
+Requires-Dist: ruff==0.17.8; extra == "dev"

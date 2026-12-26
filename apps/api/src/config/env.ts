@@ -33,6 +33,11 @@ const envSchema = z.object({
   WHATSAPP_ACCESS_TOKEN: optionalString,
   // .env antigos podem trazer a chave vazia; nesse caso vale o default.
   WHATSAPP_API_VERSION: z.preprocess(emptyToUndefined, z.string().min(1).default('v21.0')),
+  DATABASE_URL: optionalString,
+  /** Segredo para assinar tokens de sessão; obrigatório com 32+ caracteres quando o módulo auth é usado. */
+  AUTH_SECRET: optionalString,
+  /** TTL do cookie de sessão em minutos. */
+  SESSION_TTL_MINUTES: z.coerce.number().int().min(1).max(525_600).default(480),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;

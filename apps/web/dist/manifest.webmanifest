@@ -1,0 +1,20 @@
+{
+  "name": "Konze · Assistente Inteligente",
+  "short_name": "Konze",
+  "description": "Gestão da locação de veículos da Konze via WhatsApp, painel web e app mobile.",
+  "lang": "pt-BR",
+  "start_url": "./app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D1620",
+  "theme_color": "#0D1620",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

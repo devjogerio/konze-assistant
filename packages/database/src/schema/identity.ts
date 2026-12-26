@@ -20,6 +20,8 @@ export const users = pgTable(
     phoneE164: text('phone_e164'),
     role: userRoleEnum('role').notNull().default('operator'),
     isActive: boolean('is_active').notNull().default(true),
+    /** Hash scrypt da senha do painel. Vazio significa "senha não definida" (não autentica por senha). */
+    passwordHash: text('password_hash').notNull().default(''),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

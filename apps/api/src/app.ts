@@ -4,9 +4,13 @@ import { loadApiEnv } from './config/env';
 import { createAiClient, type AiClient } from './integrations/ai/client';
 import { createWhatsAppProvider } from './integrations/whatsapp/factory';
 import type { WhatsAppProvider } from './integrations/whatsapp/types';
+import { createAuthRepository } from './modules/auth/repository';
+import { createAuthService } from './modules/auth/service';
+import { registerAuthRoutes } from './modules/auth/routes';
 import { registerAiRoutes } from './routes/ai';
 import { healthRoutes } from './routes/health';
 import { registerWhatsAppRoutes } from './routes/whatsapp';
+import { createDatabase } from '@konze/database';
 
 export const API_PREFIX = '/api/v1';
 
@@ -39,6 +43,21 @@ export function buildApp(
     async (instance) => {
       registerAiRoutes(instance, deps.ai);
       registerWhatsAppRoutes(instance, deps.whatsapp);
+      const env = loadApiEnv();
+      if (env.DATABASE_URL && env.AUTH_SECRET) {
+        registerAuthRoutes(
+          instance,
+          createAuthService({
+            repository: createAuthRepository(createDatabase(env.DATABASE_URL).db),
+            secret: env.AUTH_SECRET,
+            ttlMinutes: env.SESSION_TTL_MINUTES,
+          }),
+        );
+      } else {
+        instance.log.warn(
+          'Módulo de autenticação desabilitado: configure DATABASE_URL e AUTH_SECRET (32+ caracteres).',
+        );
+      }
     },
     { prefix: API_PREFIX },
   );
