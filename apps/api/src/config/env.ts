@@ -33,6 +33,10 @@ const envSchema = z.object({
   WHATSAPP_ACCESS_TOKEN: optionalString,
   // .env antigos podem trazer a chave vazia; nesse caso vale o default.
   WHATSAPP_API_VERSION: z.preprocess(emptyToUndefined, z.string().min(1).default('v21.0')),
+  /** Token usado pela Meta no desafio de verificação do webhook (GET). */
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: optionalString,
+  /** Segredo da Meta para validar X-Hub-Signature-256 nos webhooks (POST). */
+  WHATSAPP_APP_SECRET: optionalString,
   DATABASE_URL: optionalString,
   /** Segredo para assinar tokens de sessão; obrigatório com 32+ caracteres quando o módulo auth é usado. */
   AUTH_SECRET: optionalString,
