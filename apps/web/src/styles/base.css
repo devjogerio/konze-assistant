@@ -1,0 +1,110 @@
+:root {
+  /* Konze Locadora — Design Tokens Oficiais (Light Mode) */
+  --bg-primary: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --brand-wine: #7A1C24;
+  --brand-wine-hover: #5E141B;
+  --text-primary: #13293D;
+  --text-secondary: #475569;
+  --ev-green: #1E825C;
+  --ev-green-soft: #E6F4EE;
+  --border-subtle: #E2E8F0;
+
+  /* Aliases para compatibilidade com o app mobile existente */
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --forest: var(--brand-wine);
+  --forest-deep: var(--brand-wine-hover);
+  --cream: var(--bg-primary);
+  --paper: var(--bg-surface);
+  --line: var(--border-subtle);
+  --lime: var(--ev-green);
+  --rose: var(--brand-wine);
+  --amber: #f59e0b;
+  --muted: var(--text-secondary);
+  --font-sans: 'Segoe UI', 'Aptos', system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  /* Tamanhos e espaçamento */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Transições */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 350ms ease;
+}
+
+[data-theme="dark"] {
+  /* Konze Locadora — Design Tokens Oficiais (Dark Mode) */
+  --bg-primary: #0D1620;
+  --bg-surface: #162434;
+  --brand-wine: #D63A49;
+  --brand-wine-hover: #E05260;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --ev-green: #34D399;
+  --ev-green-soft: rgba(52, 211, 153, 0.15);
+  --border-subtle: #24364B;
+
+  /* Aliases dark */
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --forest: var(--brand-wine);
+  --forest-deep: var(--brand-wine-hover);
+  --cream: var(--bg-primary);
+  --paper: var(--bg-surface);
+  --line: var(--border-subtle);
+  --lime: var(--ev-green);
+  --rose: var(--brand-wine);
+  --amber: #fbbf24;
+  --muted: var(--text-secondary);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+::selection {
+  background: var(--brand-wine);
+  color: #fff;
+}

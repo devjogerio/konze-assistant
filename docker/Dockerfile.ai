@@ -1,0 +1,32 @@
+# =============================================================================
+# Konze Assistant — Dockerfile do serviço de IA/OCR (Python 3.13 + FastAPI)
+# =============================================================================
+
+FROM python:3.13-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    UV_COMPILE_BYTECODE=1
+
+WORKDIR /app
+
+# Dependências do sistema (Pillow/OCR podem precisar de libs)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY services/ai/pyproject.toml ./
+RUN pip install --upgrade pip && pip install .
+
+COPY services/ai/src ./src
+COPY services/ai/tests ./tests
+
+RUN useradd --create-home --uid 10004 konze
+USER konze
+
+EXPOSE 8000
+
+CMD ["uvicorn", "konze_ai.main:app", "--host", "0.0.0.0", "--port", "8000"]

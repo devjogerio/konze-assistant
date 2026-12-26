@@ -1,0 +1,61 @@
+# =============================================================================
+# Konze Assistant — Dockerfile da API (Fastify + Node.js 24)
+# Multi-stage build: depende (node_modules) + build (tsup) + runtime enxuto
+# =============================================================================
+
+# --- Stage 1: dependências ---
+FROM node:24-alpine AS deps
+WORKDIR /app
+
+# Instala dependências de compilação nativas (se necessário futuramente)
+RUN apk add --no-cache python3 make g++
+
+# Copia apenas os arquivos de lock e package para cache de camada
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+
+# --- Stage 2: build ---
+FROM node:24-alpine AS build
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+# Copia fontes e config
+COPY tsconfig.json vitest.config.ts ./
+COPY apps ./apps
+COPY packages ./packages
+COPY scripts ./scripts
+
+# Build da API e worker (esbuild/tsup)
+RUN npm run build:api
+
+# --- Stage 3: runtime ---
+FROM node:24-alpine AS runtime
+WORKDIR /app
+
+RUN apk add --no-cache tini dumb-init
+
+# Usuário não-root para execução
+RUN addgroup --system --gid 10001 konze && \
+    adduser --system --uid 10001 --ingroup konze konze
+
+# Copia node_modules de produção e os artefatos de build
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/apps/api/dist ./apps/api/dist
+
+# Copia .env de exemplo como referência (o .env real deve ser injetado via secrets/env)
+COPY .env.example .env.example
+
+USER konze
+
+ENV NODE_ENV=production \
+    API_HOST=0.0.0.0 \
+    API_PORT=3001
+
+EXPOSE 3001
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "apps/api/dist/server.js"]

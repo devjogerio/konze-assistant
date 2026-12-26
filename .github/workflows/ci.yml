@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feature/konze-mobile-refactor]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: "24"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  # ------------------------------------------------------------------
+  # Node.js: lint, typecheck, testes, build
+  # ------------------------------------------------------------------
+  node-ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: konze
+          POSTGRES_PASSWORD: konze_dev
+          POSTGRES_DB: konze
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U konze -d konze"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Formatação (Prettier check)
+        run: npm run format:check
+
+      - name: TypeCheck (TypeScript)
+        run: npm run typecheck
+
+      - name: Testes (Vitest)
+        env:
+          DATABASE_URL: postgresql://konze:konze_dev@localhost:5432/konze
+          REDIS_URL: redis://localhost:6379
+        run: npm run test
+
+      - name: Build (API + Worker + Web)
+        run: npm run build
+
+  # ------------------------------------------------------------------
+  # Python: lint, typecheck, testes do serviço de IA
+  # ------------------------------------------------------------------
+  python-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Instalar dependências do serviço de IA
+        working-directory: services/ai
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          pip install .[dev]
+
+      - name: Lint (Ruff)
+        working-directory: services/ai
+        run: |
+          source .venv/bin/activate
+          ruff check src tests
+          ruff format --check src tests
+
+      - name: TypeCheck (mypy strict)
+        working-directory: services/ai
+        run: |
+          source .venv/bin/activate
+          mypy src
+
+      - name: Testes (pytest)
+        working-directory: services/ai
+        run: |
+          source .venv/bin/activate
+          pytest

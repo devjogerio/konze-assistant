@@ -1,0 +1,52 @@
+# =============================================================================
+# Konze Assistant — Dockerfile do Worker (jobs agendados + outbox)
+# Multi-stage build: depende + build + runtime enxuto
+# =============================================================================
+
+# --- Stage 1: dependências ---
+FROM node:24-alpine AS deps
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+
+# --- Stage 2: build ---
+FROM node:24-alpine AS build
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+COPY tsconfig.json vitest.config.ts ./
+COPY apps ./apps
+COPY packages ./packages
+COPY scripts ./scripts
+
+RUN npm run build:worker
+
+# --- Stage 3: runtime ---
+FROM node:24-alpine AS runtime
+WORKDIR /app
+
+RUN apk add --no-cache tini dumb-init
+
+RUN addgroup --system --gid 10002 konze && \
+    adduser --system --uid 10002 --ingroup konze konze
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/apps/worker/dist ./apps/worker/dist
+
+COPY .env.example .env.example
+
+USER konze
+
+ENV NODE_ENV=production
+
+EXPOSE 3002
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "apps/worker/dist/main.js"]

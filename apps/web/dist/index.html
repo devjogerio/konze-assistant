@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0D1620" />
+    <meta
+      name="description"
+      content="Konze Assistente Inteligente — gestão de locação de veículos via WhatsApp, com painel web e app mobile."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Konze" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Konze · Assistente Inteligente</title>
+    <script>
+      // Tema inicial antes da primeira pintura: preferência salva ou escuro (mockup de referência).
+      (function () {
+        try {
+          var saved = localStorage.getItem('konze-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D1620' : '#F8FAFC');
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-lcKVWQ9k.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-vMIp_FqD.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

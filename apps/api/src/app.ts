@@ -1,0 +1,49 @@
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+
+import { loadApiEnv } from './config/env';
+import { createAiClient, type AiClient } from './integrations/ai/client';
+import { createWhatsAppProvider } from './integrations/whatsapp/factory';
+import type { WhatsAppProvider } from './integrations/whatsapp/types';
+import { registerAiRoutes } from './routes/ai';
+import { healthRoutes } from './routes/health';
+import { registerWhatsAppRoutes } from './routes/whatsapp';
+
+export const API_PREFIX = '/api/v1';
+
+export interface AppDependencies {
+  readonly ai: AiClient;
+  readonly whatsapp: WhatsAppProvider;
+}
+
+function resolveDependencies(deps: Partial<AppDependencies>): AppDependencies {
+  if (deps.ai && deps.whatsapp) {
+    return { ai: deps.ai, whatsapp: deps.whatsapp };
+  }
+  const env = loadApiEnv();
+  return {
+    ai: deps.ai ?? createAiClient({ baseUrl: env.AI_SERVICE_URL }),
+    whatsapp: deps.whatsapp ?? createWhatsAppProvider(env),
+  };
+}
+
+/** Monta a aplicação sem abrir porta, permitindo testes com app.inject(). */
+export function buildApp(
+  options: FastifyServerOptions = {},
+  partialDeps: Partial<AppDependencies> = {},
+): FastifyInstance {
+  const app = Fastify(options);
+  const deps = resolveDependencies(partialDeps);
+
+  app.register(healthRoutes, { prefix: API_PREFIX });
+  app.register(
+    async (instance) => {
+      registerAiRoutes(instance, deps.ai);
+      registerWhatsAppRoutes(instance, deps.whatsapp);
+    },
+    { prefix: API_PREFIX },
+  );
+  app.addHook('onClose', async () => {
+    await deps.whatsapp.stop();
+  });
+  return app;
+}

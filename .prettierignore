@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+packages/database/drizzle/
+apps/web/public/
+
+# Python (serviço services/ai)
+services/ai/.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Uploads e sessões locais
+storage/
+uploads/
+tmp/

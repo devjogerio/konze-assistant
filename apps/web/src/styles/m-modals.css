@@ -1,0 +1,748 @@
+/* ---------- Modals do app mobile (folhas, diálogos, splash e aviso demo) ---------- */
+
+.m-modal-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 16, 9, 0.46);
+  animation: m-fade-in 0.22s ease both;
+}
+
+.m-modal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.m-modal-sheet {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -18px 40px rgba(61, 10, 7, 0.35);
+  animation: m-sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m-modal-handle {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(36, 16, 9, 0.18);
+  transform: translateX(-50%);
+}
+
+.m-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 18px 16px 10px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.m-modal-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.m-modal-head-text h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.m-modal-head .m-icon-button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.m-modal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 16px;
+  scrollbar-width: none;
+}
+
+.m-modal-body::-webkit-scrollbar {
+  display: none;
+}
+
+.m-modal-footer {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.96);
+}
+
+.m-modal-footer .m-button {
+  flex: 1;
+}
+
+/* Diálogo centrado (confirmações e formulários) */
+.m-modal-center {
+  margin: auto 20px;
+  max-width: 360px;
+  border-radius: 24px;
+  box-shadow: 0 24px 48px rgba(36, 16, 9, 0.32);
+  animation: m-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m-modal-center.m-modal-form {
+  padding-bottom: 2px;
+}
+
+.m-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 18px auto 0;
+  border-radius: 50%;
+  background: rgba(138, 17, 16, 0.1);
+  color: var(--forest);
+}
+
+.m-confirm-icon.danger {
+  background: rgba(164, 38, 41, 0.14);
+  color: var(--rose);
+}
+
+.m-modal-center h2 {
+  margin: 10px 22px 0;
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 400;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+.m-confirm-message {
+  padding: 8px 22px 4px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.m-confirm-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+
+.m-confirm-actions .m-button {
+  flex: 1;
+}
+
+/* Formulários */
+.m-form .m-modal-body {
+  gap: 10px;
+}
+
+.m-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.m-field > span {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.m-field input,
+.m-field select,
+.m-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.m-field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.m-field input:focus,
+.m-field select:focus,
+.m-field textarea:focus {
+  outline: 2px solid rgba(138, 17, 16, 0.35);
+  outline-offset: 1px;
+  border-color: var(--forest);
+}
+
+.m-modal-form .m-modal-head {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.m-modal-form .m-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Seleção em lista */
+.m-modal-select .m-modal-body {
+  gap: 8px;
+}
+
+.m-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.m-select-option:hover,
+.m-select-option:focus-visible {
+  background: rgba(138, 17, 16, 0.05);
+  border-color: rgba(138, 17, 16, 0.28);
+}
+
+.m-select-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.m-select-text strong {
+  font-size: 0.78rem;
+}
+
+.m-select-text small {
+  color: var(--muted);
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+/* Linhas e blocos das folhas de detalhe */
+.m-sheet-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.m-sheet-block-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.m-sheet-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.m-sheet-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.74rem;
+}
+
+.m-sheet-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.m-sheet-row > span {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.m-sheet-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.m-sheet-row strong {
+  font-size: 0.76rem;
+}
+
+.m-sheet-row small {
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+/* Botões extras dos modals */
+.m-button-ghost {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.m-button-danger {
+  background: var(--rose);
+  color: #fff;
+}
+
+/* ---------- Aviso fixo de demonstração ---------- */
+.m-demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 12px;
+  background: linear-gradient(90deg, var(--rose), var(--forest));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(97, 10, 8, 0.28);
+}
+
+.m-demo-banner svg {
+  flex: none;
+}
+
+.m-demo-banner p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.m-demo-banner p strong {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.m-demo-banner button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ---------- Splash inicial ---------- */
+.m-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(240, 205, 199, 0.18), transparent 46%),
+    linear-gradient(165deg, #711310 0%, #450b09 78%);
+  color: #fff;
+}
+
+.m-splash.leaving {
+  animation: m-splash-out 0.5s ease 0.05s both;
+}
+
+.m-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 30px;
+  text-align: center;
+  animation: m-splash-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m-splash-logo {
+  width: 108px;
+  height: auto;
+  filter: drop-shadow(0 16px 26px rgba(28, 4, 3, 0.55));
+  animation: m-logo-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m-splash-word {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+}
+
+.m-splash-sub {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.m-splash-bar {
+  position: relative;
+  overflow: hidden;
+  width: 128px;
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.m-splash-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: inherit;
+  background: var(--lime);
+  animation: m-splash-slide 1.1s ease-in-out infinite;
+}
+
+/* ---------- Animações ---------- */
+@keyframes m-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m-sheet-up {
+  from {
+    transform: translateY(48px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes m-pop-in {
+  from {
+    transform: scale(0.94) translateY(10px);
+    opacity: 0;
+  }
+}
+
+@keyframes m-splash-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+@keyframes m-logo-pop {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes m-splash-slide {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes m-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Cards clicáveis ---------- */
+.m-kpi {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.m-kpi:hover,
+.m-kpi:focus-visible {
+  border-color: rgba(138, 17, 16, 0.35);
+  transform: translateY(-1px);
+}
+
+.m-card > .m-meter {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-card > .m-meter:hover .m-meter-head span,
+.m-card > .m-meter:focus-visible .m-meter-head span {
+  color: var(--forest);
+}
+
+.m-activity-row {
+  border-width: 0 0 1px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.m-activity-row:hover p,
+.m-activity-row:focus-visible p {
+  color: var(--ink);
+}
+
+.m-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.m-hero-link {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.m-hero-link:hover,
+.m-hero-link:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.m-loyalty-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.m-loyalty-name small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Ajustes da aba Cobranças (cards clicáveis) ---------- */
+.m-donut {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.m-billing-legend button.m-legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-legend-item small {
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 0.62rem;
+}
+
+.m-legend-item strong {
+  font-size: 0.86rem;
+}
+
+.m-invoice-main {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-card-button {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-sheet-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.m-sheet-progress:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.m-sheet-progress .m-meter-head {
+  font-size: 0.7rem;
+}
+
+/* ---------- Ajustes da aba WhatsApp (cards clicáveis) ---------- */
+.m-channel-top,
+.m-channel-stat,
+.m-flow,
+.m-chat-title {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-chat-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  text-align: center;
+}
+
+.m-flow {
+  cursor: pointer;
+}
+
+.m-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.m-action-row:hover,
+.m-action-row:focus-visible {
+  background: rgba(138, 17, 16, 0.05);
+  border-color: rgba(138, 17, 16, 0.28);
+}
+
+.m-action-row svg {
+  flex: none;
+  color: var(--forest);
+}
+
+.m-action-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.m-action-row strong {
+  font-size: 0.78rem;
+}
+
+.m-action-row small {
+  color: var(--muted);
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+/* ---------- Ajuste da aba Mais (perfil clicável) ---------- */
+.m-profile-card {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.m-profile-card:hover,
+.m-profile-card:focus-visible {
+  transform: translateY(-1px);
+}
+
+/* Em telas pequenas a folha ocupa tudo e o diálogo respira */
+@media (max-width: 560px) {
+  .m-modal-sheet {
+    border-radius: 22px 22px 0 0;
+  }
+
+  .m-modal-center {
+    margin: auto 16px;
+  }
+}
