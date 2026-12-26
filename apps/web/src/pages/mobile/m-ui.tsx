@@ -250,7 +250,7 @@ function PixChargeSheet({
       title={`Cobrança PIX${vehicle.driver ? ` • ${vehicle.driver.split(' ')[0]}` : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-describedtext="Digite a chave PIX ou escaneie o código para realizar o pagamento"
+      aria-description="Digite a chave PIX ou escaneie o código para realizar o pagamento"
       onKeyDown={handleKeyDown}
       footer={
         <div className="kv-modal-actions">

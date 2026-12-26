@@ -3,7 +3,13 @@
  * Componentes base reutilizáveis baseados nos Design Tokens Oficiais.
  */
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './Icon';
 
@@ -16,6 +22,7 @@ interface KCardProps {
   readonly interactive?: boolean;
   readonly elevated?: boolean;
   readonly onClick?: () => void;
+  readonly 'aria-label'?: string;
 }
 
 export function KCard({
@@ -24,6 +31,7 @@ export function KCard({
   interactive = false,
   elevated = false,
   onClick,
+  'aria-label': ariaLabel,
 }: KCardProps) {
   return (
     <div
@@ -41,6 +49,7 @@ export function KCard({
       }
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
     >
       {children}
     </div>
@@ -237,6 +246,10 @@ interface KDetailSheetProps {
   readonly title: string;
   readonly footer?: ReactNode;
   readonly children: ReactNode;
+  readonly role?: 'dialog';
+  readonly 'aria-modal'?: boolean | 'true' | 'false';
+  readonly 'aria-description'?: string;
+  readonly onKeyDown?: (event: ReactKeyboardEvent<HTMLElement>) => void;
 }
 
 export function KDetailSheet({
@@ -246,12 +259,23 @@ export function KDetailSheet({
   title,
   footer,
   children,
+  role,
+  'aria-modal': ariaModal,
+  'aria-description': ariaDescription,
+  onKeyDown,
 }: KDetailSheetProps) {
   const titleId = useId();
   if (!open) return null;
   return (
     <ModalLayer onClose={onClose}>
-      <section className="k-modal-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <section
+        className="k-modal-sheet"
+        role={role ?? 'dialog'}
+        aria-modal={ariaModal ?? true}
+        aria-description={ariaDescription}
+        aria-labelledby={titleId}
+        onKeyDown={onKeyDown}
+      >
         <header className="k-modal-header">
           <div className="k-modal-header-text">
             {eyebrow ? <span className="k-modal-eyebrow">{eyebrow}</span> : null}
