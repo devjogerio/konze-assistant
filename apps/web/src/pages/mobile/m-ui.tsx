@@ -301,22 +301,6 @@ type DemoThreadPatch = {
   readonly tone: 'ok' | 'info' | 'warn';
 };
 
-/* ==========================================================================
-   Modal Cobrança PIX (mockup 08)
-   ========================================================================== */
-
-export function PixChargeModal({
-  open,
-  onClose,
-  vehicle,
-}: {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly vehicle: DemoVehicle | null;
-}) {
-  if (!open || !vehicle) return null;
-  return <PixChargeSheet key={vehicle.id} onClose={onClose} vehicle={vehicle} />;
-}
 
 function PixChargeSheet({
   onClose,

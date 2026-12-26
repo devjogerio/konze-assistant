@@ -35,7 +35,7 @@ import {
 } from '../../shared/components/mobile-components';
 import {
   ActionSheet,
-  PixBaseModal,
+  PixChargeModal,
   VehicleSummary,
   useThreadQuickAction,
   type ActionItem,
