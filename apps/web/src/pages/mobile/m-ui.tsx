@@ -366,13 +366,12 @@ function PixBaseSheet({
         <code className="kv-pix-base-key">{PIX_KEY}</code>
       </div>
 
-      <section>
-        <h3>Dados da Cobrança</h3>
+      <div className="kv-pix-base-details">
         <p>Chave PIX: {PIX_KEY}</p>
         <p>Valor: {formatBRL(amount)}</p>
         <p>Modelo: {vehicle?.model}</p>
         <p>Placa: {vehicle?.plate}</p>
-      </section>
+      </div>
 
       <p className="kv-note">
         <Icon name="shield" size={13} /> Demonstração: o QR Code é ilustrativo e nenhum pagamento real é processado.
