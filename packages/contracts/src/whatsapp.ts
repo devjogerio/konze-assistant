@@ -107,3 +107,73 @@ export const conversationSchema = insertConversationSchema.extend({
 });
 
 export type Conversation = z.infer<typeof conversationSchema>;
+
+/** Status de um template de mensagem da Cloud API. */
+export const templateStatusSchema = z.enum([
+  'approved',
+  'pending',
+  'rejected',
+  'paused',
+  'deleted',
+]);
+export type TemplateStatus = z.infer<typeof templateStatusSchema>;
+
+/** Componente de um template (header, body, footer, buttons). */
+export const templateComponentSchema = z.object({
+  type: z.string(),
+  text: z.string().optional(),
+  example: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type TemplateComponent = z.infer<typeof templateComponentSchema>;
+
+/** Entrada para registrar um template da Cloud API. */
+export const insertWhatsAppTemplateSchema = z.object({
+  name: z.string().min(1),
+  category: z.string().min(1),
+  language: z.string().min(1).default('pt_BR'),
+  components: z.array(templateComponentSchema).default([]),
+});
+
+export type InsertWhatsAppTemplateInput = z.infer<typeof insertWhatsAppTemplateSchema>;
+
+/** Template de mensagem da Cloud API exposto às camadas de interface. */
+export const whatsAppTemplateSchema = insertWhatsAppTemplateSchema.extend({
+  id: z.string().uuid(),
+  status: templateStatusSchema.default('pending'),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+});
+
+export type WhatsAppTemplate = z.infer<typeof whatsAppTemplateSchema>;
+
+/** Código de erro classificado da Cloud API. */
+export const whatsAppErrorCodeSchema = z.enum([
+  'authentication_error',
+  'rate_limit',
+  'phone_invalid',
+  'template_not_found',
+  'server_error',
+  'unknown',
+]);
+export type WhatsAppErrorCode = z.infer<typeof whatsAppErrorCodeSchema>;
+
+/** Erro da Cloud API com classificação para decidir retry. */
+export const whatsAppErrorSchema = z.object({
+  code: whatsAppErrorCodeSchema,
+  message: z.string().min(1),
+  retryable: z.boolean().default(false),
+  statusCode: z.number().int().min(100).max(599),
+});
+
+export type WhatsAppError = z.infer<typeof whatsAppErrorSchema>;
+
+/** Resultado da verificação de conexão com a Cloud API. */
+export const whatsAppConnectionSchema = z.object({
+  provider: z.literal('cloud_api'),
+  connected: z.boolean(),
+  detail: z.string().nullable(),
+  lastCheckedAt: z.string().datetime(),
+});
+
+export type WhatsAppConnection = z.infer<typeof whatsAppConnectionSchema>;

@@ -105,4 +105,114 @@ describe('rotas de WhatsApp', () => {
     await app.close();
     expect(whatsapp.stop).toHaveBeenCalledOnce();
   });
+
+  it('POST templates envia via Cloud API e retorna 200', async () => {
+    const sent: Array<unknown> = [];
+    const whatsapp = createFakeWhatsapp({
+      name: 'cloud_api',
+      sendTemplate: vi.fn().mockImplementation(async (input) => {
+        sent.push(input);
+      }),
+    } as unknown as WhatsAppProvider);
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/whatsapp/templates',
+      payload: {
+        to: '+5511999999999',
+        name: 'billing_saturday',
+        category: 'utility',
+        language: 'pt_BR',
+        components: [{ type: 'body', text: 'Sua fatura vence sábado.' }],
+      },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ status: 'sent', template: 'billing_saturday' });
+    expect(sent).toHaveLength(1);
+    expect((sent[0] as { readonly to: string }).to).toBe('+5511999999999');
+  });
+
+  it('POST templates retorna 409 para provedor sem sendTemplate', async () => {
+    const whatsapp = createFakeWhatsapp({ name: 'cloud_api' });
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/whatsapp/templates',
+      payload: { to: '+5511999999999', name: 'x', language: 'pt_BR' },
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: 'PROVIDER_WITHOUT_TEMPLATES' });
+  });
+
+  it('POST templates retorna 400 quando to está faltando', async () => {
+    const whatsapp = createFakeWhatsapp({
+      name: 'cloud_api',
+      sendTemplate: vi.fn().mockResolvedValue(undefined),
+    } as unknown as WhatsAppProvider);
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/whatsapp/templates',
+      payload: { name: 'x', language: 'pt_BR' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('GET templates retorna lista vazia com nota', async () => {
+    const whatsapp = createFakeWhatsapp();
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/whatsapp/templates',
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ templates: [] });
+    expect(response.json().note).toContain('Meta');
+  });
+
+  it('GET verify-connection retorna 200 com connected true', async () => {
+    const whatsapp = createFakeWhatsapp({
+      name: 'cloud_api',
+      verifyConnection: vi.fn().mockResolvedValue({
+        provider: 'cloud_api',
+        connected: true,
+        detail: 'Conexão ok.',
+        lastCheckedAt: new Date().toISOString(),
+      }),
+    } as unknown as WhatsAppProvider);
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/whatsapp/verify-connection',
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      provider: 'cloud_api',
+      connected: true,
+    });
+  });
+
+  it('GET verify-connection retorna 409 para provedor sem verifyConnection', async () => {
+    const whatsapp = createFakeWhatsapp({ name: 'cloud_api' });
+    const app = buildApp({}, { ai: fakeAi, whatsapp });
+    openApps.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/whatsapp/verify-connection',
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: 'PROVIDER_WITHOUT_CONNECTION' });
+  });
 });
