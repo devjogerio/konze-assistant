@@ -197,23 +197,33 @@ export function MobileHomeScreen() {
 
       {/* ---------- Ações rápidas ---------- */}
       <div className="m-quick-grid">
-        {QUICK_ACTIONS.map((action) => (
-          <KCard
-            key={action.label}
-            interactive
-            onClick={() => {
-              if (action.label === 'Cobrar') setModal({ kind: 'charge-select' });
-              else if (action.label === 'Foto painel') setModal({ kind: 'photo-select' });
-              else if (action.label === 'PIX') setModal({ kind: 'pix' });
-              else setModal({ kind: 'incident' });
-            }}
-          >
-            <span className={`m-quick-icon ${action.tone}`}>
-              <Icon name={action.icon} size={19} />
-            </span>
-            <span style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--ink)' }}>{action.label}</span>
-          </KCard>
-        ))}
+        {QUICK_ACTIONS.map((action) => {
+          const isPix = action.label === 'PIX';
+          return (
+            <KCard
+              key={action.label}
+              interactive
+              onClick={() => {
+                if (action.label === 'Cobrar') setModal({ kind: 'charge-select' });
+                else if (action.label === 'Foto painel') setModal({ kind: 'photo-select' });
+                else if (action.label === 'PIX') setModal({ kind: 'pix' });
+                else setModal({ kind: 'incident' });
+              }}
+            >
+              <span className={`m-quick-icon ${action.tone}`}>
+                <Icon name={action.icon} size={19} />
+              </span>
+              <span style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--ink)' }}>
+                {action.label}
+                {isPix && (
+                  <span className="m-quick-pix-badge">
+                    <small>QR exibível no modal</small>
+                  </span>
+                )}
+              </span>
+            </KCard>
+          );
+        })}
       </div>
 
       {/* ---------- Visão rápida (KPIs) ---------- */}
