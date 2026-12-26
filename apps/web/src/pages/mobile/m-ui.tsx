@@ -302,6 +302,86 @@ type DemoThreadPatch = {
 };
 
 /* ==========================================================================
+   Modal Base PIX (mockup 08/13) - Base para todas as cobranças PIX
+   ========================================================================== */
+
+export function PixBaseModal({
+  open,
+  onClose,
+  title,
+  amount,
+  vehicle,
+}: {
+  readonly open: boolean;
+  readonly onClose: () => void;
+  readonly title: string;
+  readonly amount: number;
+  readonly vehicle: DemoVehicle | null;
+}) {
+  if (!open || !vehicle) return null;
+  return <PixBaseSheet key={vehicle?.id} onClose={onClose} title={title} amount={amount} vehicle={vehicle} />;
+}
+
+function PixBaseSheet({
+  onClose,
+  title,
+  amount,
+  vehicle,
+}: {
+  readonly onClose: () => void;
+  readonly title: string;
+  readonly amount: number;
+  readonly vehicle: DemoVehicle | null;
+}) {
+  const notify = useToast();
+  const { dispatch } = useDemoStore();
+  const statusLabel = INVOICE_LABEL[vehicle?.billing];
+
+  return (
+    <KDetailSheet
+      open
+      onClose={onClose}
+      eyebrow="Financeiro"
+      title={title}
+      footer={
+        <div className="kv-modal-actions">
+          <KButton variant="ghost" icon="x" full onClick={onClose}>
+            Fechar
+          </KButton>
+          <KButton variant="primary" icon="send" full onClick={() => dispatch({ type: 'REGISTER_PAYMENT', id: vehicle?.id, method: 'PIX' })}>
+            Confirmar PIX
+          </KButton>
+        </div>
+      }
+    >
+      <div className="kv-pix-base-head">
+        <span className="kv-pix-base-model">{vehicle?.model}</span>
+        <strong className="kv-pix-base-amount">{formatBRL(amount)}</strong>
+        <span className="kv-pix-base-plate">{vehicle?.plate}</span>
+      </div>
+
+      <div className="kv-pix-base-qr-card">
+        <PseudoQr seed={buildPixPayload(vehicle?.plate ?? 'konze', amount)} />
+        <p>Aponte a câmera para pagar</p>
+        <code className="kv-pix-base-key">{PIX_KEY}</code>
+      </div>
+
+      <section>
+        <h3>Dados da Cobrança</h3>
+        <p>Chave PIX: {PIX_KEY}</p>
+        <p>Valor: {formatBRL(amount)}</p>
+        <p>Modelo: {vehicle?.model}</p>
+        <p>Placa: {vehicle?.plate}</p>
+      </section>
+
+      <p className="kv-note">
+        <Icon name="shield" size={13} /> Demonstração: o QR Code é ilustrativo e nenhum pagamento real é processado.
+      </p>
+    </KDetailSheet>
+  );
+}
+
+/* ==========================================================================
    Modal Vistoria • Foto do Painel (mockup 08)
    ========================================================================== */
 

@@ -35,7 +35,7 @@ import {
 } from '../../shared/components/mobile-components';
 import {
   ActionSheet,
-  PixChargeModal,
+  PixBaseModal,
   VehicleSummary,
   useThreadQuickAction,
   type ActionItem,
@@ -377,9 +377,11 @@ export function MobileBillingScreen() {
       />
 
       {/* ---------- Modal Cobrança PIX (mockup 08) ---------- */}
-      <PixChargeModal
+      <PixBaseModal
         open={modal?.kind === 'pix' && active !== null}
         onClose={closeModal}
+        title="Cobrança PIX"
+        amount={active?.billingAmountCents ?? 0}
         vehicle={active}
       />
 
